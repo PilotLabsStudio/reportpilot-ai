@@ -14,14 +14,28 @@ function buildNarrative(summary) {
   const averageRevenue = Number(summary?.averageRevenue) || 0;
   const byRegion = Array.isArray(summary?.byRegion) ? summary.byRegion : [];
 
+  const topRegion = byRegion[0];
+  const negativeRegions = byRegion.filter((item) => Number(item.revenue) < 0);
+
   const lines = [
     "# Sales Report",
     "",
     "## Summary",
     `Total revenue is ${formatCurrency(totalRevenue)} across ${orderCount} orders (average ${formatCurrency(averageRevenue)} per order).`,
-    "",
-    "## By Region",
   ];
+
+  if (topRegion) {
+    lines.push(
+      `Top region: **${topRegion.region || "Unknown"}** at ${formatCurrency(topRegion.revenue)} (${formatPercent(topRegion.shareOfRevenue)} of total).`
+    );
+  }
+
+  if (negativeRegions.length > 0) {
+    const names = negativeRegions.map((item) => item.region || "Unknown").join(", ");
+    lines.push(`Net-negative regions (refunds/adjustments): ${names}.`);
+  }
+
+  lines.push("", "## By Region");
 
   if (byRegion.length === 0) {
     lines.push("- No regional data available.");
