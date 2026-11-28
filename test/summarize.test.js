@@ -73,3 +73,18 @@ test("parses currency symbols, commas, parentheses negatives, and computes reven
   assert.equal(summary.byRegion[1].region, "South");
   assert.equal(summary.byRegion[1].revenue, -200);
 });
+
+test("supports alternative region and revenue column headers", () => {
+  const csvPath = writeTempCsv(
+    'Territory,Amount\nPacific,"$500.00"\nMountain,"$500.00"\n'
+  );
+
+  const summary = summarizeSalesCsv(csvPath);
+
+  assert.equal(summary.totalRevenue, 1000);
+  assert.equal(summary.orderCount, 2);
+  assert.equal(summary.averageRevenue, 500);
+  assert.equal(summary.byRegion.length, 2);
+  assert.equal(summary.byRegion[0].shareOfRevenue, 50);
+  assert.equal(summary.byRegion[1].shareOfRevenue, 50);
+});

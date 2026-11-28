@@ -1,5 +1,16 @@
 const fs = require("node:fs");
 
+const REGION_ALIASES = ["region", "territory", "market", "area", "zone"];
+const REVENUE_ALIASES = [
+  "revenue",
+  "amount",
+  "total",
+  "sales",
+  "price",
+  "net",
+  "gross",
+];
+
 function parseCsvLine(line) {
   const values = [];
   let current = "";
@@ -23,6 +34,16 @@ function parseCsvLine(line) {
   }
   values.push(current.trim());
   return values;
+}
+
+function findColumnIndex(headers, aliases) {
+  for (const alias of aliases) {
+    const idx = headers.indexOf(alias);
+    if (idx !== -1) {
+      return idx;
+    }
+  }
+  return -1;
 }
 
 function parseRevenueValue(rawValue) {
@@ -73,11 +94,13 @@ function summarizeSalesCsv(csvPath, options = {}) {
   }
 
   const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
-  const regionIdx = headers.indexOf("region");
-  const revenueIdx = headers.indexOf("revenue");
+  const regionIdx = findColumnIndex(headers, REGION_ALIASES);
+  const revenueIdx = findColumnIndex(headers, REVENUE_ALIASES);
 
   if (regionIdx === -1 || revenueIdx === -1) {
-    throw new Error("CSV must include 'Region' and 'Revenue' columns.");
+    throw new Error(
+      "CSV must include a region column (Region, Territory, Market, Area, Zone) and a revenue column (Revenue, Amount, Total, Sales, Price, Net, Gross)."
+    );
   }
 
   const regionFilter =
