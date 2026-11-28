@@ -10,6 +10,8 @@ function formatPercent(value) {
 
 function buildNarrative(summary) {
   const totalRevenue = Number(summary?.totalRevenue) || 0;
+  const grossRevenue = Number(summary?.grossRevenue) || 0;
+  const refundTotal = Number(summary?.refundTotal) || 0;
   const orderCount = Number(summary?.orderCount) || 0;
   const averageRevenue = Number(summary?.averageRevenue) || 0;
   const byRegion = Array.isArray(summary?.byRegion) ? summary.byRegion : [];
@@ -21,7 +23,7 @@ function buildNarrative(summary) {
     "# Sales Report",
     "",
     "## Summary",
-    `Total revenue is ${formatCurrency(totalRevenue)} across ${orderCount} orders (average ${formatCurrency(averageRevenue)} per order).`,
+    `Net revenue is ${formatCurrency(totalRevenue)} (gross ${formatCurrency(grossRevenue)}, refunds/adjustments ${formatCurrency(refundTotal)}) across ${orderCount} orders (average ${formatCurrency(averageRevenue)} per order).`,
   ];
 
   if (topRegion) {
@@ -31,7 +33,9 @@ function buildNarrative(summary) {
   }
 
   if (negativeRegions.length > 0) {
-    const names = negativeRegions.map((item) => item.region || "Unknown").join(", ");
+    const names = negativeRegions
+      .map((item) => item.region || "Unknown")
+      .join(", ");
     lines.push(`Net-negative regions (refunds/adjustments): ${names}.`);
   }
 

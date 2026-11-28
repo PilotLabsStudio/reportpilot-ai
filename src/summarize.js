@@ -87,6 +87,8 @@ function summarizeSalesCsv(csvPath, options = {}) {
   if (lines.length < 2) {
     return {
       totalRevenue: 0,
+      grossRevenue: 0,
+      refundTotal: 0,
       orderCount: 0,
       averageRevenue: 0,
       byRegion: [],
@@ -110,6 +112,8 @@ function summarizeSalesCsv(csvPath, options = {}) {
 
   const regionMap = new Map();
   let totalRevenue = 0;
+  let grossRevenue = 0;
+  let refundTotal = 0;
   let orderCount = 0;
 
   for (let i = 1; i < lines.length; i += 1) {
@@ -127,6 +131,11 @@ function summarizeSalesCsv(csvPath, options = {}) {
     }
 
     totalRevenue += revenue;
+    if (revenue > 0) {
+      grossRevenue += revenue;
+    } else if (revenue < 0) {
+      refundTotal += revenue;
+    }
     orderCount += 1;
 
     const current = regionMap.get(region) || {
@@ -154,6 +163,8 @@ function summarizeSalesCsv(csvPath, options = {}) {
 
   return {
     totalRevenue,
+    grossRevenue,
+    refundTotal,
     orderCount,
     averageRevenue,
     byRegion,

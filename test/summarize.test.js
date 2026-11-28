@@ -20,6 +20,8 @@ test("filters totals by region when region option is provided", () => {
   const summary = summarizeSalesCsv(csvPath, { region: "North" });
 
   assert.equal(summary.totalRevenue, 1500);
+  assert.equal(summary.grossRevenue, 1500);
+  assert.equal(summary.refundTotal, 0);
   assert.equal(summary.orderCount, 2);
   assert.equal(summary.averageRevenue, 750);
   assert.equal(summary.byRegion.length, 1);
@@ -40,6 +42,8 @@ test("computes order count, average revenue, and sorts regions by revenue descen
   const summary = summarizeSalesCsv(csvPath);
 
   assert.equal(summary.totalRevenue, 1600);
+  assert.equal(summary.grossRevenue, 1600);
+  assert.equal(summary.refundTotal, 0);
   assert.equal(summary.orderCount, 3);
   assert.equal(summary.averageRevenue, 1600 / 3);
   assert.deepEqual(
@@ -63,6 +67,8 @@ test("parses currency symbols, commas, parentheses negatives, and computes reven
   const summary = summarizeSalesCsv(csvPath);
 
   assert.equal(summary.totalRevenue, 1800);
+  assert.equal(summary.grossRevenue, 2000);
+  assert.equal(summary.refundTotal, -200);
   assert.equal(summary.orderCount, 3);
   assert.equal(summary.averageRevenue, 600);
   assert.equal(summary.byRegion[0].region, "North");
@@ -82,6 +88,8 @@ test("supports alternative region and revenue column headers", () => {
   const summary = summarizeSalesCsv(csvPath);
 
   assert.equal(summary.totalRevenue, 1000);
+  assert.equal(summary.grossRevenue, 1000);
+  assert.equal(summary.refundTotal, 0);
   assert.equal(summary.orderCount, 2);
   assert.equal(summary.averageRevenue, 500);
   assert.equal(summary.byRegion.length, 2);
