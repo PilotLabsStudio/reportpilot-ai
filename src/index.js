@@ -3,6 +3,16 @@ const path = require("node:path");
 const { summarizeSalesCsv } = require("./summarize");
 const { buildNarrative } = require("./narrate");
 
+const HELP_TEXT = `Usage: reportpilot [csv-path] [options]
+
+Options:
+  --region <name>          Filter rows by region or alias
+  --format <type>          Output format: markdown, json, or csv (default: markdown)
+  --out <file-path>        Write report to a file
+  --stdout                 Print report to stdout even when --out is set
+  -h, --help               Show this help message
+`;
+
 function escapeCsvCell(value) {
   const str = String(value ?? "");
   if (/[",\n\r]/.test(str)) {
@@ -38,12 +48,15 @@ function parseArgs(argv) {
     outPath: null,
     stdout: false,
     format: "markdown",
+    help: false,
   };
 
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
 
-    if (arg === "--region") {
+    if (arg === "-h" || arg === "--help") {
+      options.help = true;
+    } else if (arg === "--region") {
       const next = args[i + 1];
       if (!next || next.startsWith("--")) {
         throw new Error("Missing value for --region");
@@ -87,6 +100,11 @@ function parseArgs(argv) {
 function main() {
   try {
     const options = parseArgs(process.argv);
+    if (options.help) {
+      process.stdout.write(HELP_TEXT);
+      return;
+    }
+
     const csvPath = options.csvPath || path.join("data", "sales.csv");
     const summary = summarizeSalesCsv(csvPath, { region: options.region });
 
