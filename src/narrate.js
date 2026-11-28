@@ -18,7 +18,8 @@ function buildNarrative(summary, options = {}) {
   const byRegion = Array.isArray(summary?.byRegion) ? summary.byRegion : [];
 
   const minRefundRate =
-    typeof options.minRefundRate === "number" && !Number.isNaN(options.minRefundRate)
+    typeof options.minRefundRate === "number" &&
+    !Number.isNaN(options.minRefundRate)
       ? options.minRefundRate
       : 10;
 
@@ -42,10 +43,13 @@ function buildNarrative(summary, options = {}) {
   }
 
   if (negativeRegions.length > 0) {
-    const names = negativeRegions
-      .map((item) => item.region || "Unknown")
+    const details = negativeRegions
+      .map(
+        (item) =>
+          `${item.region || "Unknown"} (${formatCurrency(item.revenue)} net, ${formatPercent(item.refundRate)} refund rate)`
+      )
       .join(", ");
-    lines.push(`Net-negative regions (refunds/adjustments): ${names}.`);
+    lines.push(`Net-negative regions (refunds/adjustments): ${details}.`);
   }
 
   if (flaggedRefundRegions.length > 0) {
