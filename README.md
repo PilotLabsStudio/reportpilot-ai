@@ -1,7 +1,6 @@
-Markdown
 # ReportPilot AI
 
-A Node.js CLI tool that summarizes regional sales CSV data into a structured Markdown report (`report.md`).
+A Node.js CLI tool that summarizes regional sales CSV data into a structured Markdown report (report.md).
 
 ## Usage
 
@@ -9,16 +8,24 @@ Run with default `data/sales.csv` and output to `report.md`:
 
 ```bash
 node src/index.js
+```
+
 Pass a custom CSV input file:
 
-Bash
+```bash
 node src/index.js path/to/sales.csv
-Write the generated report to a custom output file using --out:
+```
 
-Bash
+Write the generated report to a custom output file using `--out`:
+
+```bash
 node src/index.js data/sales.csv --out custom-report.md
-Testing
+```
+
+## Testing
+
 Run the unit test suite:
 
-Bash
+```bash
 npm test
+```
