@@ -6,10 +6,14 @@ const { buildNarrative } = require("./narrate");
 const args = process.argv.slice(2);
 let inputArg;
 let outArg;
+let regionArg;
 
 for (let i = 0; i < args.length; i += 1) {
   if (args[i] === "--out") {
     outArg = args[i + 1];
+    i += 1;
+  } else if (args[i] === "--region") {
+    regionArg = args[i + 1];
     i += 1;
   } else if (!inputArg) {
     inputArg = args[i];
@@ -18,6 +22,9 @@ for (let i = 0; i < args.length; i += 1) {
 
 if (args.includes("--out") && !outArg) {
   console.error("Error: --out requires a file path.");
+  process.exitCode = 1;
+} else if (args.includes("--region") && (!regionArg || !regionArg.trim())) {
+  console.error("Error: --region requires a region name.");
   process.exitCode = 1;
 } else {
   const csvPath = inputArg
@@ -29,7 +36,7 @@ if (args.includes("--out") && !outArg) {
     process.exitCode = 1;
   } else {
     try {
-      const summary = summarizeSalesCsv(csvPath);
+      const summary = summarizeSalesCsv(csvPath, { region: regionArg });
       const narrative = buildNarrative(summary);
 
       console.log("Deterministic summary:", summary);
