@@ -49,10 +49,10 @@ test("outputs CSV regional summary when --format csv is passed", () => {
   const lines = result.stdout.trim().split(/\r?\n/);
   assert.equal(
     lines[0],
-    "region,revenue,orderCount,averageRevenue,shareOfRevenue"
+    "region,revenue,grossRevenue,refundTotal,refundRate,orderCount,averageRevenue,shareOfRevenue"
   );
-  assert.equal(lines[1], "North,600,1,600,60");
-  assert.equal(lines[2], "South,400,1,400,40");
+  assert.equal(lines[1], "North,600,600,0,0,1,600,60");
+  assert.equal(lines[2], "South,400,400,0,0,1,400,40");
 });
 
 test("prints usage help when --help is passed", () => {

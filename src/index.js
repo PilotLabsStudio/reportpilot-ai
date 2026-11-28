@@ -24,7 +24,16 @@ function escapeCsvCell(value) {
 
 function formatSummaryCsv(summary) {
   const rows = [
-    ["region", "revenue", "orderCount", "averageRevenue", "shareOfRevenue"],
+    [
+      "region",
+      "revenue",
+      "grossRevenue",
+      "refundTotal",
+      "refundRate",
+      "orderCount",
+      "averageRevenue",
+      "shareOfRevenue",
+    ],
   ];
 
   const byRegion = Array.isArray(summary?.byRegion) ? summary.byRegion : [];
@@ -32,6 +41,9 @@ function formatSummaryCsv(summary) {
     rows.push([
       item.region ?? "Unknown",
       Number(item.revenue) || 0,
+      Number(item.grossRevenue) || 0,
+      Number(item.refundTotal) || 0,
+      Number(item.refundRate) || 0,
       Number(item.orderCount) || 0,
       Number(item.averageRevenue) || 0,
       Number(item.shareOfRevenue) || 0,
@@ -98,7 +110,9 @@ function parseArgs(argv) {
       }
       const parsedRate = Number(next);
       if (!Number.isFinite(parsedRate) || parsedRate < 0) {
-        throw new Error("Invalid --min-refund-rate value. Provide a non-negative number.");
+        throw new Error(
+          "Invalid --min-refund-rate value. Provide a non-negative number."
+        );
       }
       options.minRefundRate = parsedRate;
       i += 1;
