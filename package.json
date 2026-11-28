@@ -1,0 +1,21 @@
+{
+  "name": "reportpilot-ai",
+  "version": "1.0.0",
+  "description": "Your AI-powered assistant that transforms spreadsheets into clear, actionable business reports.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PilotLabsStudio/reportpilot-ai.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/PilotLabsStudio/reportpilot-ai/issues"
+  },
+  "homepage": "https://github.com/PilotLabsStudio/reportpilot-ai#readme"
+}
