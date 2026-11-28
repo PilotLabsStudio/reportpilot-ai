@@ -66,3 +66,26 @@ test("prints usage help when --help is passed", () => {
   assert.match(result.stdout, /--format <type>/);
   assert.match(result.stdout, /--region <name>/);
 });
+
+test("customizes refund threshold callouts when --min-refund-rate is passed", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "reportpilot-cli-rate-"));
+  const csvPath = path.join(tmpDir, "sales.csv");
+  fs.writeFileSync(
+    csvPath,
+    'Region,Revenue\nNorth,"$800.00"\nNorth,"($200.00)"\nSouth,"$1,000.00"\n',
+    "utf8"
+  );
+
+  const cliPath = path.resolve(__dirname, "..", "src", "index.js");
+  const result = spawnSync(
+    process.execPath,
+    [cliPath, csvPath, "--min-refund-rate", "25", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  assert.match(
+    result.stdout,
+    /High refund rate regions \(>= 25%\): North \(25\.0%\)\./
+  );
+});
