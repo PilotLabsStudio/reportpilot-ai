@@ -8,6 +8,7 @@ const HELP_TEXT = `Usage: reportpilot [csv-path] [options]
 Options:
   --region <name>          Filter rows by region or alias
   --format <type>          Output format: markdown, json, or csv (default: markdown)
+  --min-refund-rate <pct>  Flag regions with refund rate >= pct (default: 10)
   --out <file-path>        Write report to a file
   --stdout                 Print report to stdout even when --out is set
   -h, --help               Show this help message
@@ -48,6 +49,7 @@ function parseArgs(argv) {
     outPath: null,
     stdout: false,
     format: "markdown",
+    minRefundRate: 10,
     help: false,
   };
 
@@ -89,6 +91,17 @@ function parseArgs(argv) {
       }
       options.format = normalized;
       i += 1;
+    } else if (arg === "--min-refund-rate") {
+      const next = args[i + 1];
+      if (!next || next.startsWith("--")) {
+        throw new Error("Missing value for --min-refund-rate");
+      }
+      const parsedRate = Number(next);
+      if (!Number.isFinite(parsedRate) || parsedRate < 0) {
+        throw new Error("Invalid --min-refund-rate value. Provide a non-negative number.");
+      }
+      options.minRefundRate = parsedRate;
+      i += 1;
     } else if (!arg.startsWith("--") && !options.csvPath) {
       options.csvPath = arg;
     }
@@ -114,7 +127,7 @@ function main() {
     } else if (options.format === "csv") {
       output = formatSummaryCsv(summary);
     } else {
-      output = buildNarrative(summary);
+      output = buildNarrative(summary, { minRefundRate: options.minRefundRate });
     }
 
     if (options.outPath) {

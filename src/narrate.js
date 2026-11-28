@@ -8,7 +8,7 @@ function formatPercent(value) {
   return `${num.toFixed(1)}%`;
 }
 
-function buildNarrative(summary) {
+function buildNarrative(summary, options = {}) {
   const totalRevenue = Number(summary?.totalRevenue) || 0;
   const grossRevenue = Number(summary?.grossRevenue) || 0;
   const refundTotal = Number(summary?.refundTotal) || 0;
@@ -17,10 +17,15 @@ function buildNarrative(summary) {
   const averageRevenue = Number(summary?.averageRevenue) || 0;
   const byRegion = Array.isArray(summary?.byRegion) ? summary.byRegion : [];
 
+  const minRefundRate =
+    typeof options.minRefundRate === "number" && !Number.isNaN(options.minRefundRate)
+      ? options.minRefundRate
+      : 10;
+
   const topRegion = byRegion[0];
   const negativeRegions = byRegion.filter((item) => Number(item.revenue) < 0);
   const flaggedRefundRegions = byRegion.filter(
-    (item) => Number(item.refundRate) >= 10
+    (item) => Number(item.refundRate) >= minRefundRate
   );
 
   const lines = [
@@ -50,7 +55,9 @@ function buildNarrative(summary) {
           `${item.region || "Unknown"} (${formatPercent(item.refundRate)})`
       )
       .join(", ");
-    lines.push(`High refund rate regions (>= 10%): ${details}.`);
+    lines.push(
+      `High refund rate regions (>= ${minRefundRate}%): ${details}.`
+    );
   }
 
   lines.push("", "## By Region");
