@@ -12,10 +12,10 @@ function summarizeSalesCsv(csvPath) {
     const region = regionRaw ? regionRaw.trim() : "";
     const revenue = Number(revenueRaw);
 
-    if (!region || Number.isNaN(revenue)) {
-      console.warn("Skipping invalid row:", line);
-      continue;
-    }
+if (!region || revenueRaw === undefined || revenueRaw.trim() === "" || !Number.isFinite(revenue)) {
+  console.warn("Skipping invalid row:", line);
+  continue;
+}
 
     rows.push({ region, revenue });
   }
