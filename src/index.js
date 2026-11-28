@@ -9,6 +9,7 @@ Options:
   --region <name>          Filter rows by region or alias
   --format <type>          Output format: markdown, json, or csv (default: markdown)
   --min-refund-rate <pct>  Flag regions with refund rate >= pct (default: 10)
+  --fail-on-refund-rate    Exit with code 1 if any region meets --min-refund-rate
   --out <file-path>        Write report to a file
   --stdout                 Print report to stdout even when --out is set
   -h, --help               Show this help message
@@ -62,6 +63,7 @@ function parseArgs(argv) {
     stdout: false,
     format: "markdown",
     minRefundRate: 10,
+    failOnRefundRate: false,
     help: false,
   };
 
@@ -86,6 +88,8 @@ function parseArgs(argv) {
       i += 1;
     } else if (arg === "--stdout") {
       options.stdout = true;
+    } else if (arg === "--fail-on-refund-rate") {
+      options.failOnRefundRate = true;
     } else if (arg === "--format") {
       const next = args[i + 1];
       if (!next || next.startsWith("--")) {
@@ -150,6 +154,19 @@ function main() {
 
     if (options.stdout || !options.outPath) {
       process.stdout.write(`${output}\n`);
+    }
+
+    if (options.failOnRefundRate) {
+      const byRegion = Array.isArray(summary?.byRegion) ? summary.byRegion : [];
+      const breached = byRegion.some(
+        (item) => Number(item.refundRate) >= options.minRefundRate
+      );
+      if (breached) {
+        console.error(
+          `Refund rate threshold (>= ${options.minRefundRate}%) breached.`
+        );
+        process.exitCode = 1;
+      }
     }
   } catch (err) {
     console.error(err.message || String(err));

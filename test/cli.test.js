@@ -5,19 +5,22 @@ const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
-test("outputs structured JSON when --format json is passed", () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "reportpilot-cli-json-"));
-  const csvPath = path.join(tmpDir, "sales.csv");
-  fs.writeFileSync(
-    csvPath,
-    'Territory,Amount\nNorth,"$600.00"\nSouth,"$400.00"\n',
-    "utf8"
-  );
+const CLI_PATH = path.resolve(__dirname, "..", "src", "index.js");
 
-  const cliPath = path.resolve(__dirname, "..", "src", "index.js");
+function createTempCsv(content) {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "reportpilot-cli-"));
+  const csvPath = path.join(tmpDir, "sales.csv");
+  fs.writeFileSync(csvPath, content, "utf8");
+  return csvPath;
+}
+
+test("outputs structured JSON when --format json is passed", () => {
+  const csvPath = createTempCsv(
+    'Territory,Amount\nNorth,"$600.00"\nSouth,"$400.00"\n'
+  );
   const result = spawnSync(
     process.execPath,
-    [cliPath, csvPath, "--format", "json", "--stdout"],
+    [CLI_PATH, csvPath, "--format", "json", "--stdout"],
     { encoding: "utf8" }
   );
 
@@ -30,18 +33,12 @@ test("outputs structured JSON when --format json is passed", () => {
 });
 
 test("outputs CSV regional summary when --format csv is passed", () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "reportpilot-cli-csv-"));
-  const csvPath = path.join(tmpDir, "sales.csv");
-  fs.writeFileSync(
-    csvPath,
-    'Territory,Amount\nNorth,"$600.00"\nSouth,"$400.00"\n',
-    "utf8"
+  const csvPath = createTempCsv(
+    'Territory,Amount\nNorth,"$600.00"\nSouth,"$400.00"\n'
   );
-
-  const cliPath = path.resolve(__dirname, "..", "src", "index.js");
   const result = spawnSync(
     process.execPath,
-    [cliPath, csvPath, "--format", "csv", "--stdout"],
+    [CLI_PATH, csvPath, "--format", "csv", "--stdout"],
     { encoding: "utf8" }
   );
 
@@ -56,8 +53,7 @@ test("outputs CSV regional summary when --format csv is passed", () => {
 });
 
 test("prints usage help when --help is passed", () => {
-  const cliPath = path.resolve(__dirname, "..", "src", "index.js");
-  const result = spawnSync(process.execPath, [cliPath, "--help"], {
+  const result = spawnSync(process.execPath, [CLI_PATH, "--help"], {
     encoding: "utf8",
   });
 
@@ -65,21 +61,16 @@ test("prints usage help when --help is passed", () => {
   assert.match(result.stdout, /Usage: reportpilot/);
   assert.match(result.stdout, /--format <type>/);
   assert.match(result.stdout, /--region <name>/);
+  assert.match(result.stdout, /--fail-on-refund-rate/);
 });
 
 test("customizes refund threshold callouts when --min-refund-rate is passed", () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "reportpilot-cli-rate-"));
-  const csvPath = path.join(tmpDir, "sales.csv");
-  fs.writeFileSync(
-    csvPath,
-    'Region,Revenue\nNorth,"$800.00"\nNorth,"($200.00)"\nSouth,"$1,000.00"\n',
-    "utf8"
+  const csvPath = createTempCsv(
+    'Region,Revenue\nNorth,"$800.00"\nNorth,"($200.00)"\nSouth,"$1,000.00"\n'
   );
-
-  const cliPath = path.resolve(__dirname, "..", "src", "index.js");
   const result = spawnSync(
     process.execPath,
-    [cliPath, csvPath, "--min-refund-rate", "25", "--stdout"],
+    [CLI_PATH, csvPath, "--min-refund-rate", "25", "--stdout"],
     { encoding: "utf8" }
   );
 
@@ -88,4 +79,25 @@ test("customizes refund threshold callouts when --min-refund-rate is passed", ()
     result.stdout,
     /High refund rate regions \(>= 25%\): North \(25\.0%\)\./
   );
+});
+
+test("exits with status 1 when --fail-on-refund-rate detects a threshold breach", () => {
+  const csvPath = createTempCsv(
+    'Region,Revenue\nNorth,"$800.00"\nNorth,"($200.00)"\nSouth,"$1,000.00"\n'
+  );
+  const result = spawnSync(
+    process.execPath,
+    [
+      CLI_PATH,
+      csvPath,
+      "--min-refund-rate",
+      "25",
+      "--fail-on-refund-rate",
+      "--stdout",
+    ],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Refund rate threshold \(>= 25%\) breached\./);
 });
