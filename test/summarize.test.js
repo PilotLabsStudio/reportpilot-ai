@@ -28,6 +28,8 @@ test("filters totals by region when region option is provided", () => {
   assert.deepEqual(summary.byRegion[0], {
     region: "North",
     revenue: 1500,
+    grossRevenue: 1500,
+    refundTotal: 0,
     orderCount: 2,
     averageRevenue: 750,
     shareOfRevenue: 100,
@@ -53,6 +55,8 @@ test("computes order count, average revenue, and sorts regions by revenue descen
   assert.deepEqual(summary.byRegion[1], {
     region: "East",
     revenue: 400,
+    grossRevenue: 400,
+    refundTotal: 0,
     orderCount: 2,
     averageRevenue: 200,
     shareOfRevenue: 25,
@@ -73,11 +77,15 @@ test("parses currency symbols, commas, parentheses negatives, and computes reven
   assert.equal(summary.averageRevenue, 600);
   assert.equal(summary.byRegion[0].region, "North");
   assert.equal(summary.byRegion[0].revenue, 2000);
+  assert.equal(summary.byRegion[0].grossRevenue, 2000);
+  assert.equal(summary.byRegion[0].refundTotal, 0);
   assert.ok(
     Math.abs(summary.byRegion[0].shareOfRevenue - (2000 / 1800) * 100) < 1e-9
   );
   assert.equal(summary.byRegion[1].region, "South");
   assert.equal(summary.byRegion[1].revenue, -200);
+  assert.equal(summary.byRegion[1].grossRevenue, 0);
+  assert.equal(summary.byRegion[1].refundTotal, -200);
 });
 
 test("supports alternative region and revenue column headers", () => {

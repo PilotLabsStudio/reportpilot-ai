@@ -141,11 +141,18 @@ function summarizeSalesCsv(csvPath, options = {}) {
     const current = regionMap.get(region) || {
       region,
       revenue: 0,
+      grossRevenue: 0,
+      refundTotal: 0,
       orderCount: 0,
       averageRevenue: 0,
       shareOfRevenue: 0,
     };
     current.revenue += revenue;
+    if (revenue > 0) {
+      current.grossRevenue += revenue;
+    } else if (revenue < 0) {
+      current.refundTotal += revenue;
+    }
     current.orderCount += 1;
     current.averageRevenue = current.revenue / current.orderCount;
     regionMap.set(region, current);

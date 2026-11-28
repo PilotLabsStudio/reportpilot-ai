@@ -47,11 +47,13 @@ function buildNarrative(summary) {
     for (const item of byRegion) {
       const regionName = item.region || "Unknown";
       const revenue = formatCurrency(item.revenue);
+      const gross = formatCurrency(item.grossRevenue);
+      const refunds = formatCurrency(item.refundTotal);
       const count = Number(item.orderCount) || 0;
       const avg = formatCurrency(item.averageRevenue);
       const share = formatPercent(item.shareOfRevenue);
       lines.push(
-        `- **${regionName}:** ${revenue} (${share}, ${count} orders, avg ${avg})`
+        `- **${regionName}:** ${revenue} net (${gross} gross, ${refunds} refunds, ${share}, ${count} orders, avg ${avg})`
       );
     }
   }
