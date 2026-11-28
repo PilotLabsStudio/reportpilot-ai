@@ -1,6 +1,6 @@
 const fs = require("fs");
 
-function summarizeSalesCsv(csvPath) {
+function summarizeSalesCsv(csvPath, options = {}) {
   if (!csvPath) {
     throw new Error("CSV file path is required.");
   }
@@ -19,6 +19,11 @@ function summarizeSalesCsv(csvPath) {
     throw new Error(`CSV file has no data rows: ${csvPath}`);
   }
 
+  const regionFilter =
+    typeof options.region === "string" && options.region.trim()
+      ? options.region.trim().toLowerCase()
+      : null;
+
   const rows = [];
   for (const line of lines) {
     if (!line.trim()) continue;
@@ -34,6 +39,10 @@ function summarizeSalesCsv(csvPath) {
       !Number.isFinite(revenue)
     ) {
       console.warn("Skipping invalid row:", line);
+      continue;
+    }
+
+    if (regionFilter && region.toLowerCase() !== regionFilter) {
       continue;
     }
 

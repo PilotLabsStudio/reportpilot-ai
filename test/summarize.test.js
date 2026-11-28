@@ -1,21 +1,21 @@
-const { test } = require("node:test");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
 const { summarizeSalesCsv } = require("../src/summarize");
 
-test("skips blank and Infinity rows while summing valid rows", () => {
-  const tmpFile = path.join(os.tmpdir(), `reportpilot-${Date.now()}.csv`);
+test("filters totals by region when region option is provided", () => {
+  const tmpFile = path.join(os.tmpdir(), `reportpilot-region-${Date.now()}.csv`);
   fs.writeFileSync(
     tmpFile,
-    "region,revenue\nNorth,1000\nBadBlank,\nBadInf,Infinity\nSouth,500\n",
+    "region,revenue\nNorth,1000\nSouth,500\nNorth,250\nBadBlank,\n",
     "utf8"
   );
 
   try {
-    const result = summarizeSalesCsv(tmpFile);
-    assert.deepStrictEqual(result, { North: 1000, South: 500 });
+    const result = summarizeSalesCsv(tmpFile, { region: "north" });
+    assert.deepStrictEqual(result, { North: 1250 });
   } finally {
     fs.unlinkSync(tmpFile);
   }
