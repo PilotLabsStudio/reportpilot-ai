@@ -18,3 +18,5 @@ const narrative = buildNarrative(summary);
 
 console.log("Deterministic summary:", summary);
 console.log("Narrative:", narrative);
+const reportPath = path.resolve(process.cwd(), "report.md");
+fs.writeFileSync(reportPath, `${narrative}\n`, "utf8");
