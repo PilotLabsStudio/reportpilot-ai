@@ -101,3 +101,24 @@ test("exits with status 1 when --fail-on-refund-rate detects a threshold breach"
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Refund rate threshold \(>= 25%\) breached\./);
 });
+
+test("exits with status 1 when --fail-on-refund-rate detects a threshold breach", () => {
+  const csvPath = createTempCsv(
+    'Region,Revenue\nNorth,"$800.00"\nNorth,"($200.00)"\nSouth,"$1,000.00"\n'
+  );
+  const result = spawnSync(
+    process.execPath,
+    [
+      CLI_PATH,
+      csvPath,
+      "--min-refund-rate",
+      "25",
+      "--fail-on-refund-rate",
+      "--stdout",
+    ],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Refund rate threshold \(>= 25%\) breached\./);
+});
