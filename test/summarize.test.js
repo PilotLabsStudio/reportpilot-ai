@@ -22,6 +22,7 @@ test("filters totals by region when region option is provided", () => {
   assert.equal(summary.totalRevenue, 1500);
   assert.equal(summary.grossRevenue, 1500);
   assert.equal(summary.refundTotal, 0);
+  assert.equal(summary.refundRate, 0);
   assert.equal(summary.orderCount, 2);
   assert.equal(summary.averageRevenue, 750);
   assert.equal(summary.byRegion.length, 1);
@@ -30,6 +31,7 @@ test("filters totals by region when region option is provided", () => {
     revenue: 1500,
     grossRevenue: 1500,
     refundTotal: 0,
+    refundRate: 0,
     orderCount: 2,
     averageRevenue: 750,
     shareOfRevenue: 100,
@@ -46,6 +48,7 @@ test("computes order count, average revenue, and sorts regions by revenue descen
   assert.equal(summary.totalRevenue, 1600);
   assert.equal(summary.grossRevenue, 1600);
   assert.equal(summary.refundTotal, 0);
+  assert.equal(summary.refundRate, 0);
   assert.equal(summary.orderCount, 3);
   assert.equal(summary.averageRevenue, 1600 / 3);
   assert.deepEqual(
@@ -57,6 +60,7 @@ test("computes order count, average revenue, and sorts regions by revenue descen
     revenue: 400,
     grossRevenue: 400,
     refundTotal: 0,
+    refundRate: 0,
     orderCount: 2,
     averageRevenue: 200,
     shareOfRevenue: 25,
@@ -73,12 +77,14 @@ test("parses currency symbols, commas, parentheses negatives, and computes reven
   assert.equal(summary.totalRevenue, 1800);
   assert.equal(summary.grossRevenue, 2000);
   assert.equal(summary.refundTotal, -200);
+  assert.equal(summary.refundRate, 10);
   assert.equal(summary.orderCount, 3);
   assert.equal(summary.averageRevenue, 600);
   assert.equal(summary.byRegion[0].region, "North");
   assert.equal(summary.byRegion[0].revenue, 2000);
   assert.equal(summary.byRegion[0].grossRevenue, 2000);
   assert.equal(summary.byRegion[0].refundTotal, 0);
+  assert.equal(summary.byRegion[0].refundRate, 0);
   assert.ok(
     Math.abs(summary.byRegion[0].shareOfRevenue - (2000 / 1800) * 100) < 1e-9
   );
@@ -86,6 +92,7 @@ test("parses currency symbols, commas, parentheses negatives, and computes reven
   assert.equal(summary.byRegion[1].revenue, -200);
   assert.equal(summary.byRegion[1].grossRevenue, 0);
   assert.equal(summary.byRegion[1].refundTotal, -200);
+  assert.equal(summary.byRegion[1].refundRate, 0);
 });
 
 test("supports alternative region and revenue column headers", () => {
@@ -98,6 +105,7 @@ test("supports alternative region and revenue column headers", () => {
   assert.equal(summary.totalRevenue, 1000);
   assert.equal(summary.grossRevenue, 1000);
   assert.equal(summary.refundTotal, 0);
+  assert.equal(summary.refundRate, 0);
   assert.equal(summary.orderCount, 2);
   assert.equal(summary.averageRevenue, 500);
   assert.equal(summary.byRegion.length, 2);

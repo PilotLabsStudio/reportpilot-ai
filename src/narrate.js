@@ -12,6 +12,7 @@ function buildNarrative(summary) {
   const totalRevenue = Number(summary?.totalRevenue) || 0;
   const grossRevenue = Number(summary?.grossRevenue) || 0;
   const refundTotal = Number(summary?.refundTotal) || 0;
+  const refundRate = Number(summary?.refundRate) || 0;
   const orderCount = Number(summary?.orderCount) || 0;
   const averageRevenue = Number(summary?.averageRevenue) || 0;
   const byRegion = Array.isArray(summary?.byRegion) ? summary.byRegion : [];
@@ -23,7 +24,7 @@ function buildNarrative(summary) {
     "# Sales Report",
     "",
     "## Summary",
-    `Net revenue is ${formatCurrency(totalRevenue)} (gross ${formatCurrency(grossRevenue)}, refunds/adjustments ${formatCurrency(refundTotal)}) across ${orderCount} orders (average ${formatCurrency(averageRevenue)} per order).`,
+    `Net revenue is ${formatCurrency(totalRevenue)} (gross ${formatCurrency(grossRevenue)}, refunds/adjustments ${formatCurrency(refundTotal)} / ${formatPercent(refundRate)} refund rate) across ${orderCount} orders (average ${formatCurrency(averageRevenue)} per order).`,
   ];
 
   if (topRegion) {
@@ -49,11 +50,12 @@ function buildNarrative(summary) {
       const revenue = formatCurrency(item.revenue);
       const gross = formatCurrency(item.grossRevenue);
       const refunds = formatCurrency(item.refundTotal);
+      const regRefundRate = formatPercent(item.refundRate);
       const count = Number(item.orderCount) || 0;
       const avg = formatCurrency(item.averageRevenue);
       const share = formatPercent(item.shareOfRevenue);
       lines.push(
-        `- **${regionName}:** ${revenue} net (${gross} gross, ${refunds} refunds, ${share}, ${count} orders, avg ${avg})`
+        `- **${regionName}:** ${revenue} net (${gross} gross, ${refunds} refunds / ${regRefundRate} rate, ${share}, ${count} orders, avg ${avg})`
       );
     }
   }

@@ -77,6 +77,13 @@ function parseRevenueValue(rawValue) {
   return isParenNegative ? -Math.abs(parsed) : parsed;
 }
 
+function calcRefundRate(refundTotal, grossRevenue) {
+  if (grossRevenue <= 0 || refundTotal >= 0) {
+    return 0;
+  }
+  return (Math.abs(refundTotal) / grossRevenue) * 100;
+}
+
 function summarizeSalesCsv(csvPath, options = {}) {
   const raw = fs.readFileSync(csvPath, "utf8");
   const lines = raw
@@ -89,6 +96,7 @@ function summarizeSalesCsv(csvPath, options = {}) {
       totalRevenue: 0,
       grossRevenue: 0,
       refundTotal: 0,
+      refundRate: 0,
       orderCount: 0,
       averageRevenue: 0,
       byRegion: [],
@@ -143,6 +151,7 @@ function summarizeSalesCsv(csvPath, options = {}) {
       revenue: 0,
       grossRevenue: 0,
       refundTotal: 0,
+      refundRate: 0,
       orderCount: 0,
       averageRevenue: 0,
       shareOfRevenue: 0,
@@ -162,16 +171,19 @@ function summarizeSalesCsv(csvPath, options = {}) {
     .sort((a, b) => b.revenue - a.revenue)
     .map((item) => ({
       ...item,
+      refundRate: calcRefundRate(item.refundTotal, item.grossRevenue),
       shareOfRevenue:
         totalRevenue !== 0 ? (item.revenue / totalRevenue) * 100 : 0,
     }));
 
   const averageRevenue = orderCount > 0 ? totalRevenue / orderCount : 0;
+  const refundRate = calcRefundRate(refundTotal, grossRevenue);
 
   return {
     totalRevenue,
     grossRevenue,
     refundTotal,
+    refundRate,
     orderCount,
     averageRevenue,
     byRegion,
