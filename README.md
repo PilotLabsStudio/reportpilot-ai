@@ -6,25 +6,21 @@ A Node.js CLI tool that summarizes regional sales CSV data into a structured Mar
 
 Run with default sales data:
 
-```
-node src/index.js```
+node src/index.js
 
 
 Pass a custom CSV file:
 
-```
-node src/index.js path/to/sales.csv```
+node src/index.js path/to/sales.csv
 
 
 Write to a custom output file:
 
-```
-node src/index.js data/sales.csv --out custom-report.md```
+node src/index.js data/sales.csv --out custom-report.md
 
 
 ## Testing
 
 Run the unit test suite:
 
-```
-npm test```
+npm test
