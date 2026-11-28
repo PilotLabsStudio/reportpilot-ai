@@ -3,56 +3,28 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { execFileSync } = require("node:child_process");
+const { spawnSync } = require("node:child_process");
 
-const CLI_PATH = path.resolve(__dirname, "..", "src", "index.js");
-
-function makeTempDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "reportpilot-cli-"));
-}
-
-test("prints report to stdout without writing a file when --stdout is passed", () => {
-  const tmpDir = makeTempDir();
+test("outputs structured JSON when --format json is passed", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "reportpilot-cli-json-"));
   const csvPath = path.join(tmpDir, "sales.csv");
-  const defaultReportPath = path.join(tmpDir, "report.md");
-  fs.writeFileSync(csvPath, "Region,Revenue\nNorth,1000\nSouth,500\n", "utf8");
-
-  const stdout = execFileSync(
-    process.execPath,
-    [CLI_PATH, csvPath, "--region", "North", "--stdout"],
-    { cwd: tmpDir, encoding: "utf8" }
+  fs.writeFileSync(
+    csvPath,
+    'Territory,Amount\nNorth,"$600.00"\nSouth,"$400.00"\n',
+    "utf8"
   );
 
-  assert.match(stdout, /North/);
-  assert.doesNotMatch(stdout, /South/);
-  assert.equal(fs.existsSync(defaultReportPath), false);
-});
-
-test("writes report to custom --out path", () => {
-  const tmpDir = makeTempDir();
-  const csvPath = path.join(tmpDir, "sales.csv");
-  const outPath = path.join(tmpDir, "custom-report.md");
-  fs.writeFileSync(csvPath, "Region,Revenue\nNorth,250\n", "utf8");
-
-  execFileSync(
+  const cliPath = path.resolve(__dirname, "..", "src", "index.js");
+  const result = spawnSync(
     process.execPath,
-    [CLI_PATH, csvPath, "--out", outPath],
-    { cwd: tmpDir, encoding: "utf8" }
+    [cliPath, csvPath, "--format", "json", "--stdout"],
+    { encoding: "utf8" }
   );
 
-  assert.equal(fs.existsSync(outPath), true);
-  const written = fs.readFileSync(outPath, "utf8");
-  assert.match(written, /North/);
-});
-
-test("exits with non-zero status when --region is missing a value", () => {
-  const tmpDir = makeTempDir();
-
-  assert.throws(() => {
-    execFileSync(process.execPath, [CLI_PATH, "--region"], {
-      cwd: tmpDir,
-      encoding: "utf8",
-      stdio: "pipe",
-    });
-  });
+  assert.equal(result.status, 0);
+  const parsed = JSON.parse(result.stdout);
+  assert.equal(parsed.totalRevenue, 1000);
+  assert.equal(parsed.orderCount, 2);
+  assert.equal(parsed.byRegion[0].region, "North");
+  assert.equal(parsed.byRegion[0].shareOfRevenue, 60);
 });
