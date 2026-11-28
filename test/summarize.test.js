@@ -1,22 +1,54 @@
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
-const test = require("node:test");
+const { test } = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 const { summarizeSalesCsv } = require("../src/summarize");
 
+function writeTempCsv(content) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "reportpilot-sum-"));
+  const filePath = path.join(dir, "sales.csv");
+  fs.writeFileSync(filePath, content, "utf8");
+  return filePath;
+}
+
 test("filters totals by region when region option is provided", () => {
-  const tmpFile = path.join(os.tmpdir(), `reportpilot-region-${Date.now()}.csv`);
-  fs.writeFileSync(
-    tmpFile,
-    "region,revenue\nNorth,1000\nSouth,500\nNorth,250\nBadBlank,\n",
-    "utf8"
+  const csvPath = writeTempCsv(
+    "Region,Revenue\nNorth,1000\nNorth,500\nSouth,2000\nBadBlank,\n"
   );
 
-  try {
-    const result = summarizeSalesCsv(tmpFile, { region: "north" });
-    assert.deepStrictEqual(result, { North: 1250 });
-  } finally {
-    fs.unlinkSync(tmpFile);
-  }
+  const summary = summarizeSalesCsv(csvPath, { region: "North" });
+
+  assert.equal(summary.totalRevenue, 1500);
+  assert.equal(summary.orderCount, 2);
+  assert.equal(summary.averageRevenue, 750);
+  assert.equal(summary.byRegion.length, 1);
+  assert.deepEqual(summary.byRegion[0], {
+    region: "North",
+    revenue: 1500,
+    orderCount: 2,
+    averageRevenue: 750,
+  });
+});
+
+test("computes order count, average revenue, and sorts regions by revenue descending", () => {
+  const csvPath = writeTempCsv(
+    "Region,Revenue\nEast,300\nWest,1200\nEast,100\n"
+  );
+
+  const summary = summarizeSalesCsv(csvPath);
+
+  assert.equal(summary.totalRevenue, 1600);
+  assert.equal(summary.orderCount, 3);
+  assert.equal(summary.averageRevenue, 1600 / 3);
+  assert.deepEqual(
+    summary.byRegion.map((r) => r.region),
+    ["West", "East"]
+  );
+  assert.deepEqual(summary.byRegion[1], {
+    region: "East",
+    revenue: 400,
+    orderCount: 2,
+    averageRevenue: 200,
+  });
 });

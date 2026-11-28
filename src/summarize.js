@@ -1,44 +1,70 @@
-const fs = require("fs");
+const fs = require("node:fs");
+
+function parseCsvLine(line) {
+  const values = [];
+  let current = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"';
+        i += 1;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === "," && !inQuotes) {
+      values.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  values.push(current.trim());
+  return values;
+}
 
 function summarizeSalesCsv(csvPath, options = {}) {
-  if (!csvPath) {
-    throw new Error("CSV file path is required.");
+  const raw = fs.readFileSync(csvPath, "utf8");
+  const lines = raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  if (lines.length < 2) {
+    return {
+      totalRevenue: 0,
+      orderCount: 0,
+      averageRevenue: 0,
+      byRegion: [],
+    };
   }
 
-  if (!fs.existsSync(csvPath)) {
-    throw new Error(`CSV file not found: ${csvPath}`);
-  }
+  const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
+  const regionIdx = headers.indexOf("region");
+  const revenueIdx = headers.indexOf("revenue");
 
-  const rawText = fs.readFileSync(csvPath, "utf8").trim();
-  if (!rawText) {
-    throw new Error(`CSV file is empty: ${csvPath}`);
-  }
-
-  const [, ...lines] = rawText.split(/\r?\n/);
-  if (lines.length === 0) {
-    throw new Error(`CSV file has no data rows: ${csvPath}`);
+  if (regionIdx === -1 || revenueIdx === -1) {
+    throw new Error("CSV must include 'Region' and 'Revenue' columns.");
   }
 
   const regionFilter =
-    typeof options.region === "string" && options.region.trim()
+    typeof options.region === "string" && options.region.trim().length > 0
       ? options.region.trim().toLowerCase()
       : null;
 
-  const rows = [];
-  for (const line of lines) {
-    if (!line.trim()) continue;
+  const regionMap = new Map();
+  let totalRevenue = 0;
+  let orderCount = 0;
 
-    const [regionRaw, revenueRaw] = line.split(",");
-    const region = regionRaw ? regionRaw.trim() : "";
-    const revenue = Number(revenueRaw);
+  for (let i = 1; i < lines.length; i += 1) {
+    const cols = parseCsvLine(lines[i]);
+    const region = (cols[regionIdx] || "").trim();
+    const revenue = Number(cols[revenueIdx]);
 
-    if (
-      !region ||
-      revenueRaw === undefined ||
-      revenueRaw.trim() === "" ||
-      !Number.isFinite(revenue)
-    ) {
-      console.warn("Skipping invalid row:", line);
+    if (!region || Number.isNaN(revenue) || !Number.isFinite(revenue)) {
+      console.error(`Skipping invalid row: ${lines[i]}`);
       continue;
     }
 
@@ -46,14 +72,32 @@ function summarizeSalesCsv(csvPath, options = {}) {
       continue;
     }
 
-    rows.push({ region, revenue });
+    totalRevenue += revenue;
+    orderCount += 1;
+
+    const current = regionMap.get(region) || {
+      region,
+      revenue: 0,
+      orderCount: 0,
+      averageRevenue: 0,
+    };
+    current.revenue += revenue;
+    current.orderCount += 1;
+    current.averageRevenue = current.revenue / current.orderCount;
+    regionMap.set(region, current);
   }
 
-  const totals = {};
-  for (const row of rows) {
-    totals[row.region] = (totals[row.region] || 0) + row.revenue;
-  }
-  return totals;
+  const byRegion = Array.from(regionMap.values()).sort(
+    (a, b) => b.revenue - a.revenue
+  );
+  const averageRevenue = orderCount > 0 ? totalRevenue / orderCount : 0;
+
+  return {
+    totalRevenue,
+    orderCount,
+    averageRevenue,
+    byRegion,
+  };
 }
 
 module.exports = { summarizeSalesCsv };

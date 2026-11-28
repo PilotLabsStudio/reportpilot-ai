@@ -1,21 +1,38 @@
-function buildNarrative(summary) {
-  const entries = Object.entries(summary);
-  const total = entries.reduce((acc, [, value]) => acc + value, 0);
-  const regionLines = entries.map(([region, amount]) => `- **${region}:** $${amount}`);
-  const regionsText = entries.map(([region, amount]) => `${region} ($${amount})`).join(" and ");
-  const narrativeLine = entries.length > 0
-    ? `Total revenue is $${total} across ${regionsText}.`
-    : "No valid sales records found.";
+function formatCurrency(value) {
+  const num = Number(value) || 0;
+  return `$${num.toFixed(2)}`;
+}
 
-  return [
+function buildNarrative(summary) {
+  const totalRevenue = Number(summary?.totalRevenue) || 0;
+  const orderCount = Number(summary?.orderCount) || 0;
+  const averageRevenue = Number(summary?.averageRevenue) || 0;
+  const byRegion = Array.isArray(summary?.byRegion) ? summary.byRegion : [];
+
+  const lines = [
     "# Sales Report",
     "",
     "## Summary",
-    narrativeLine,
+    `Total revenue is ${formatCurrency(totalRevenue)} across ${orderCount} orders (average ${formatCurrency(averageRevenue)} per order).`,
     "",
     "## By Region",
-    ...regionLines
-  ].join("\n");
+  ];
+
+  if (byRegion.length === 0) {
+    lines.push("- No regional data available.");
+  } else {
+    for (const item of byRegion) {
+      const regionName = item.region || "Unknown";
+      const revenue = formatCurrency(item.revenue);
+      const count = Number(item.orderCount) || 0;
+      const avg = formatCurrency(item.averageRevenue);
+      lines.push(
+        `- **${regionName}:** ${revenue} (${count} orders, avg ${avg})`
+      );
+    }
+  }
+
+  return lines.join("\n");
 }
 
 module.exports = { buildNarrative };
