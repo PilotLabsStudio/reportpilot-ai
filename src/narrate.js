@@ -1,13 +1,21 @@
 function buildNarrative(summary) {
   const entries = Object.entries(summary);
-  if (entries.length === 0) {
-    return "No valid sales data found.";
-  }
+  const total = entries.reduce((acc, [, value]) => acc + value, 0);
+  const regionLines = entries.map(([region, amount]) => `- **${region}:** $${amount}`);
+  const regionsText = entries.map(([region, amount]) => `${region} ($${amount})`).join(" and ");
+  const narrativeLine = entries.length > 0
+    ? `Total revenue is $${total} across ${regionsText}.`
+    : "No valid sales records found.";
 
-  const totalRevenue = entries.reduce((sum, [, amount]) => sum + amount, 0);
-  const parts = entries.map(([region, amount]) => `${region} ($${amount})`);
-
-  return `Total revenue is $${totalRevenue} across ${parts.join(" and ")}.`;
+  return [
+    "# Sales Report",
+    "",
+    "## Summary",
+    narrativeLine,
+    "",
+    "## By Region",
+    ...regionLines
+  ].join("\n");
 }
 
 module.exports = { buildNarrative };
