@@ -18,26 +18,31 @@ for (let i = 0; i < args.length; i += 1) {
 
 if (args.includes("--out") && !outArg) {
   console.error("Error: --out requires a file path.");
-  process.exit(1);
+  process.exitCode = 1;
+} else {
+  const csvPath = inputArg
+    ? path.resolve(process.cwd(), inputArg)
+    : path.join(__dirname, "..", "data", "sales.csv");
+
+  if (!fs.existsSync(csvPath)) {
+    console.error(`Error: CSV file not found at ${csvPath}`);
+    process.exitCode = 1;
+  } else {
+    try {
+      const summary = summarizeSalesCsv(csvPath);
+      const narrative = buildNarrative(summary);
+
+      console.log("Deterministic summary:", summary);
+      console.log("Narrative:", narrative);
+
+      const reportPath = outArg
+        ? path.resolve(process.cwd(), outArg)
+        : path.resolve(process.cwd(), "report.md");
+
+      fs.writeFileSync(reportPath, `${narrative}\n`, "utf8");
+    } catch (err) {
+      console.error(`Error: ${err.message}`);
+      process.exitCode = 1;
+    }
+  }
 }
-
-const csvPath = inputArg
-  ? path.resolve(process.cwd(), inputArg)
-  : path.join(__dirname, "..", "data", "sales.csv");
-
-if (!fs.existsSync(csvPath)) {
-  console.error(`Error: CSV file not found at ${csvPath}`);
-  process.exit(1);
-}
-
-const summary = summarizeSalesCsv(csvPath);
-const narrative = buildNarrative(summary);
-
-console.log("Deterministic summary:", summary);
-console.log("Narrative:", narrative);
-
-const reportPath = outArg
-  ? path.resolve(process.cwd(), outArg)
-  : path.resolve(process.cwd(), "report.md");
-
-fs.writeFileSync(reportPath, `${narrative}\n`, "utf8");
