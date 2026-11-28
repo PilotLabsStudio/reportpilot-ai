@@ -3,6 +3,11 @@ function formatCurrency(value) {
   return `$${num.toFixed(2)}`;
 }
 
+function formatPercent(value) {
+  const num = Number(value) || 0;
+  return `${num.toFixed(1)}%`;
+}
+
 function buildNarrative(summary) {
   const totalRevenue = Number(summary?.totalRevenue) || 0;
   const orderCount = Number(summary?.orderCount) || 0;
@@ -26,8 +31,9 @@ function buildNarrative(summary) {
       const revenue = formatCurrency(item.revenue);
       const count = Number(item.orderCount) || 0;
       const avg = formatCurrency(item.averageRevenue);
+      const share = formatPercent(item.shareOfRevenue);
       lines.push(
-        `- **${regionName}:** ${revenue} (${count} orders, avg ${avg})`
+        `- **${regionName}:** ${revenue} (${share}, ${count} orders, avg ${avg})`
       );
     }
   }

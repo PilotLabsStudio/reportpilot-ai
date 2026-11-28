@@ -28,6 +28,7 @@ test("filters totals by region when region option is provided", () => {
     revenue: 1500,
     orderCount: 2,
     averageRevenue: 750,
+    shareOfRevenue: 100,
   });
 });
 
@@ -50,5 +51,25 @@ test("computes order count, average revenue, and sorts regions by revenue descen
     revenue: 400,
     orderCount: 2,
     averageRevenue: 200,
+    shareOfRevenue: 25,
   });
+});
+
+test("parses currency symbols, commas, parentheses negatives, and computes revenue share", () => {
+  const csvPath = writeTempCsv(
+    'Region,Revenue\nNorth,"$1,200.00"\nSouth,"($200.00)"\nNorth,"$800.00"\n'
+  );
+
+  const summary = summarizeSalesCsv(csvPath);
+
+  assert.equal(summary.totalRevenue, 1800);
+  assert.equal(summary.orderCount, 3);
+  assert.equal(summary.averageRevenue, 600);
+  assert.equal(summary.byRegion[0].region, "North");
+  assert.equal(summary.byRegion[0].revenue, 2000);
+  assert.ok(
+    Math.abs(summary.byRegion[0].shareOfRevenue - (2000 / 1800) * 100) < 1e-9
+  );
+  assert.equal(summary.byRegion[1].region, "South");
+  assert.equal(summary.byRegion[1].revenue, -200);
 });

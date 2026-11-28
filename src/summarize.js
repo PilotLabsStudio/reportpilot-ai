@@ -25,6 +25,37 @@ function parseCsvLine(line) {
   return values;
 }
 
+function parseRevenueValue(rawValue) {
+  if (typeof rawValue === "number") {
+    return Number.isFinite(rawValue) ? rawValue : NaN;
+  }
+  if (typeof rawValue !== "string") {
+    return NaN;
+  }
+
+  let cleaned = rawValue.trim();
+  if (!cleaned) {
+    return NaN;
+  }
+
+  const isParenNegative = /^\(.*\)$/.test(cleaned);
+  if (isParenNegative) {
+    cleaned = cleaned.slice(1, -1).trim();
+  }
+
+  cleaned = cleaned.replace(/[$€£¥,\s]/g, "");
+  if (!/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(cleaned)) {
+    return NaN;
+  }
+
+  const parsed = Number(cleaned);
+  if (!Number.isFinite(parsed)) {
+    return NaN;
+  }
+
+  return isParenNegative ? -Math.abs(parsed) : parsed;
+}
+
 function summarizeSalesCsv(csvPath, options = {}) {
   const raw = fs.readFileSync(csvPath, "utf8");
   const lines = raw
@@ -61,9 +92,9 @@ function summarizeSalesCsv(csvPath, options = {}) {
   for (let i = 1; i < lines.length; i += 1) {
     const cols = parseCsvLine(lines[i]);
     const region = (cols[regionIdx] || "").trim();
-    const revenue = Number(cols[revenueIdx]);
+    const revenue = parseRevenueValue(cols[revenueIdx]);
 
-    if (!region || Number.isNaN(revenue) || !Number.isFinite(revenue)) {
+    if (!region || Number.isNaN(revenue)) {
       console.error(`Skipping invalid row: ${lines[i]}`);
       continue;
     }
@@ -80,6 +111,7 @@ function summarizeSalesCsv(csvPath, options = {}) {
       revenue: 0,
       orderCount: 0,
       averageRevenue: 0,
+      shareOfRevenue: 0,
     };
     current.revenue += revenue;
     current.orderCount += 1;
@@ -87,9 +119,14 @@ function summarizeSalesCsv(csvPath, options = {}) {
     regionMap.set(region, current);
   }
 
-  const byRegion = Array.from(regionMap.values()).sort(
-    (a, b) => b.revenue - a.revenue
-  );
+  const byRegion = Array.from(regionMap.values())
+    .sort((a, b) => b.revenue - a.revenue)
+    .map((item) => ({
+      ...item,
+      shareOfRevenue:
+        totalRevenue !== 0 ? (item.revenue / totalRevenue) * 100 : 0,
+    }));
+
   const averageRevenue = orderCount > 0 ? totalRevenue / orderCount : 0;
 
   return {
