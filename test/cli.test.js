@@ -28,3 +28,41 @@ test("outputs structured JSON when --format json is passed", () => {
   assert.equal(parsed.byRegion[0].region, "North");
   assert.equal(parsed.byRegion[0].shareOfRevenue, 60);
 });
+
+test("outputs CSV regional summary when --format csv is passed", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "reportpilot-cli-csv-"));
+  const csvPath = path.join(tmpDir, "sales.csv");
+  fs.writeFileSync(
+    csvPath,
+    'Territory,Amount\nNorth,"$600.00"\nSouth,"$400.00"\n',
+    "utf8"
+  );
+
+  const cliPath = path.resolve(__dirname, "..", "src", "index.js");
+  const result = spawnSync(
+    process.execPath,
+    [cliPath, csvPath, "--format", "csv", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  const lines = result.stdout.trim().split(/\r?\n/);
+  assert.equal(
+    lines[0],
+    "region,revenue,orderCount,averageRevenue,shareOfRevenue"
+  );
+  assert.equal(lines[1], "North,600,1,600,60");
+  assert.equal(lines[2], "South,400,1,400,40");
+});
+
+test("prints usage help when --help is passed", () => {
+  const cliPath = path.resolve(__dirname, "..", "src", "index.js");
+  const result = spawnSync(process.execPath, [cliPath, "--help"], {
+    encoding: "utf8",
+  });
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /Usage: reportpilot/);
+  assert.match(result.stdout, /--format <type>/);
+  assert.match(result.stdout, /--region <name>/);
+});
