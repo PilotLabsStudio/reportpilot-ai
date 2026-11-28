@@ -3,7 +3,24 @@ const path = require("path");
 const { summarizeSalesCsv } = require("./summarize");
 const { buildNarrative } = require("./narrate");
 
-const inputArg = process.argv[2];
+const args = process.argv.slice(2);
+let inputArg;
+let outArg;
+
+for (let i = 0; i < args.length; i += 1) {
+  if (args[i] === "--out") {
+    outArg = args[i + 1];
+    i += 1;
+  } else if (!inputArg) {
+    inputArg = args[i];
+  }
+}
+
+if (args.includes("--out") && !outArg) {
+  console.error("Error: --out requires a file path.");
+  process.exit(1);
+}
+
 const csvPath = inputArg
   ? path.resolve(process.cwd(), inputArg)
   : path.join(__dirname, "..", "data", "sales.csv");
@@ -18,5 +35,9 @@ const narrative = buildNarrative(summary);
 
 console.log("Deterministic summary:", summary);
 console.log("Narrative:", narrative);
-const reportPath = path.resolve(process.cwd(), "report.md");
+
+const reportPath = outArg
+  ? path.resolve(process.cwd(), outArg)
+  : path.resolve(process.cwd(), "report.md");
+
 fs.writeFileSync(reportPath, `${narrative}\n`, "utf8");
