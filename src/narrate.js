@@ -19,6 +19,9 @@ function buildNarrative(summary) {
 
   const topRegion = byRegion[0];
   const negativeRegions = byRegion.filter((item) => Number(item.revenue) < 0);
+  const flaggedRefundRegions = byRegion.filter(
+    (item) => Number(item.refundRate) >= 10
+  );
 
   const lines = [
     "# Sales Report",
@@ -38,6 +41,16 @@ function buildNarrative(summary) {
       .map((item) => item.region || "Unknown")
       .join(", ");
     lines.push(`Net-negative regions (refunds/adjustments): ${names}.`);
+  }
+
+  if (flaggedRefundRegions.length > 0) {
+    const details = flaggedRefundRegions
+      .map(
+        (item) =>
+          `${item.region || "Unknown"} (${formatPercent(item.refundRate)})`
+      )
+      .join(", ");
+    lines.push(`High refund rate regions (>= 10%): ${details}.`);
   }
 
   lines.push("", "## By Region");
