@@ -4,7 +4,7 @@
   "description": "Your AI-powered assistant that transforms spreadsheets into clear, actionable business reports.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
   "repository": {
     "type": "git",
