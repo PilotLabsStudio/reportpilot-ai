@@ -132,3 +132,13 @@ test("deducts refunds column from gross revenue to calculate net revenue and ref
   assert.equal(summary.byRegion[1].refundTotal, -100);
   assert.equal(summary.byRegion[1].refundRate, 10);
 });
+
+test("supports custom columnMap for region, revenue, and refunds", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "reportpilot-map-"));
+  const csvPath = path.join(tmpDir, "custom.csv");
+  fs.writeFileSync(csvPath, ["territory_name,gross_sales,refund_total", "West,200,-20", "East,100,0"].join("\n"), "utf8");
+  const summary = summarizeSalesCsv(csvPath, { columnMap: { region: "territory_name", revenue: "gross_sales", refunds: "refund_total" } });
+  assert.equal(summary.grossRevenue, 300);
+  assert.equal(summary.refundTotal, -20);
+  assert.equal(summary.totalRevenue, 280);
+});

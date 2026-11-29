@@ -68,6 +68,7 @@ function parseArgs(argv) {
     minRevenue: null,
     target: null,
     compare: null,
+    mapPath: null,
     topRegions: null,
     sortBy: "revenue",
     outPath: null,
@@ -90,6 +91,13 @@ function parseArgs(argv) {
         throw new Error("Missing value for --region");
       }
       options.region = next;
+      i += 1;
+    } else if (arg === "--map") {
+      const next = args[i + 1];
+      if (!next || next.startsWith("--")) {
+        throw new Error("Missing value for --map");
+      }
+      options.mapPath = next;
       i += 1;
     } else if (arg === "--compare") {
       const next = args[i + 1];
@@ -212,8 +220,13 @@ function main() {
       return;
     }
 
+    let columnMap = null;
+    if (options.mapPath) {
+      const rawMap = fs.readFileSync(options.mapPath, "utf8");
+      columnMap = JSON.parse(rawMap);
+    }
     const csvPath = options.csvPath || path.join("data", "sales.csv");
-    const summary = summarizeSalesCsv(csvPath, { region: options.region });
+    const summary = summarizeSalesCsv(csvPath, { region: options.region, columnMap });
 
     if (options.compare && summary && typeof summary === "object") {
       const baselineRaw = fs.readFileSync(options.compare, "utf8").trim();
@@ -222,6 +235,7 @@ function main() {
       }
       const baselineSummary = summarizeSalesCsv(options.compare, {
         region: options.region,
+        columnMap,
       });
 
       const currRev = Number(summary.totalRevenue ?? 0);
