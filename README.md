@@ -35,7 +35,10 @@ npm test
 * `--min-refund-rate <pct>` — Flag regions with refund rate >= pct (default: `10`)
 * `--fail-on-refund-rate` — Exit with code `1` if any region meets `--min-refund-rate`
 
+* `--top-regions <n>` - Limit regional reporting to the top `N` revenue-generating regions (positive integer).
+
 ### Threshold Alert Example
 
 ```bash
 node src/index.js data/sales.csv --min-refund-rate 25 --fail-on-refund-rate --stdout
+
