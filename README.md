@@ -43,3 +43,7 @@ npm test
 ```bash
 node src/index.js data/sales.csv --min-refund-rate 25 --fail-on-refund-rate --stdout
 
+
+### Insights
+
+Reports automatically surface regional concentration risk, repeat order momentum, single-order growth potential, and refund alerts.

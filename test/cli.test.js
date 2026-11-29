@@ -190,3 +190,18 @@ test("exits with status 1 on invalid --min-revenue value", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Invalid --min-revenue value/);
 });
+
+test("includes Insights section in markdown output", () => {
+  const csvPath = createTempCsv(
+    "region,revenue\nNorth,1200\nSouth,950\nNorth,800\n"
+  );
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--format", "markdown", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /### Insights/);
+  assert.match(result.stdout, /North/);
+});
