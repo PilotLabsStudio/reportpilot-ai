@@ -1,6 +1,6 @@
 # ReportPilot AI
 
-A Node.js CLI tool that summarizes regional sales CSV data into a structured Markdown report (report.md).
+A Node.js CLI tool that summarizes regional sales CSV data into structured Markdown, JSON, or CSV reports.
 
 ## Usage
 
@@ -16,15 +16,22 @@ Pass a custom CSV input file:
 node src/index.js path/to/sales.csv
 ```
 
-Write the generated report to a custom output file using `--out`:
+Write the generated report to a custom output file using `--out`, or print directly with `--stdout`:
 
 ```bash
 node src/index.js data/sales.csv --out custom-report.md
+node src/index.js data/sales.csv --format json --stdout
 ```
+
+## CSV Columns
+
+* **Region (required):** `Region`, `Territory`, `Market`, `Area`, or `Zone`
+* **Revenue (required):** `Revenue`, `Amount`, `Total`, `Sales`, `Price`, `Net`, or `Gross` (supports currency symbols, commas, and parentheses negatives)
+* **Refunds / Adjustments (optional):** `Refunds`, `Refund`, `Adjustments`, or `Adjustment` (deducted from gross revenue to compute net revenue and refund rate)
 
 ## Testing
 
-Run the unit test suite:
+Run the test suite:
 
 ```bash
 npm test
@@ -32,20 +39,23 @@ npm test
 
 ### Options
 
+* `--format <markdown|json|csv>` — Select output format (default: `markdown`)
+* `--stdout` — Print report to standard output instead of writing a file
+* `--brief` — Output a concise executive brief
+* `--region <name>` — Filter analysis to a single region
+* `--compare <file.csv>` — Compare current metrics and regional movers against a baseline CSV
+* `--target <amount>` — Show revenue goal progress, remaining gap, and estimated extra orders needed
+* `--min-revenue <amount>` — Filter regional breakdown to regions with revenue >= amount
+* `--sort-by <metric>` — Sort regional breakdown by `revenue`, `orderCount`, `averageRevenue`, or `refundRate`
+* `--top-regions <n>` — Limit regional breakdown to top `N` regions (applied after `--sort-by`)
 * `--min-refund-rate <pct>` — Flag regions with refund rate >= pct (default: `10`)
 * `--fail-on-refund-rate` — Exit with code `1` if any region meets `--min-refund-rate`
-
-* `--compare <file.csv>` - Compare current metrics and regional movers against a prior CSV.
-* `--target <amount>` - Show revenue goal progress, remaining gap, and estimated extra orders needed.
-* `--min-revenue <amount>` - Filter regional reporting to regions with revenue >= amount (non-negative number).
-* `--sort-by <metric>` - Sort regional breakdown by `revenue`, `orderCount`, `averageRevenue`, or `refundRate`.
-* `--top-regions <n>` - Limit regional breakdown to top N regions. When both `--sort-by` and `--top-regions` are passed, regional rows are sorted by the chosen metric first and then sliced to the top N regions. - Limit regional reporting to the top `N` revenue-generating regions (positive integer).
 
 ### Threshold Alert Example
 
 ```bash
 node src/index.js data/sales.csv --min-refund-rate 25 --fail-on-refund-rate --stdout
-
+```
 
 ### Insights
 
