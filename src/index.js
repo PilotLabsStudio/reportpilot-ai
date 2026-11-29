@@ -214,6 +214,10 @@ function main() {
     const summary = summarizeSalesCsv(csvPath, { region: options.region });
 
     if (options.compare && summary && typeof summary === "object") {
+      const baselineRaw = fs.readFileSync(options.compare, "utf8").trim();
+      if (!baselineRaw || !baselineRaw.includes("\n")) {
+        throw new Error(`Comparison file has no valid rows: ${options.compare}`);
+      }
       const baselineSummary = summarizeSalesCsv(options.compare, {
         region: options.region,
       });

@@ -341,3 +341,16 @@ test("exits with status 1 when --compare file does not exist", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /ENOENT: no such file or directory/);
 });
+
+test("exits with status 1 when --compare file has no data rows", () => {
+  const csvPath = createTempCsv("region,revenue\nNorth,1200\n");
+  const emptyBaselinePath = createTempCsv("region,revenue\n");
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--compare", emptyBaselinePath, "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Comparison file has no valid rows:/);
+});
