@@ -161,3 +161,32 @@ test("limits csv output to top N revenue regions with --top-regions", () => {
   assert.match(lines[1], /^South,/);
   assert.match(lines[2], /^East,/);
 });
+test("filters regions with revenue >= --min-revenue", () => {
+  const csvPath = createTempCsv(
+    'Region,Revenue\nNorth,"$500.00"\nSouth,"$1,200.00"\nEast,"$800.00"\n'
+  );
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--min-revenue", "800", "--format", "json", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  const parsed = JSON.parse(result.stdout);
+  assert.deepEqual(
+    parsed.byRegion.map((item) => item.region),
+    ["South", "East"]
+  );
+});
+
+test("exits with status 1 on invalid --min-revenue value", () => {
+  const csvPath = createTempCsv('Region,Revenue\nNorth,"$500.00"\n');
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--min-revenue", "-10", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Invalid --min-revenue value/);
+});
