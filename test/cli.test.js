@@ -354,3 +354,17 @@ test("exits with status 1 when --compare file has no data rows", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Comparison file has no valid rows:/);
 });
+
+test("handles --compare baseline CSV containing invalid rows", () => {
+  const csvPath = createTempCsv("region,revenue\nNorth,1200\nSouth,800\n");
+  const badBaselinePath = createTempCsv("region,revenue\nNorth,1000\nBadRow,not-a-number\n");
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--compare", badBaselinePath, "--format", "json", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  const parsed = JSON.parse(result.stdout);
+  assert.equal(parsed.comparison.revenueDelta, 1000);
+});
