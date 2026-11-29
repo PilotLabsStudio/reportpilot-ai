@@ -444,3 +444,15 @@ test("handles non-matching --region filter", () => {
   const parsed = JSON.parse(result.stdout);
   assert.equal(parsed.totalRevenue, 0);
 });
+
+test("exits with status 1 when input CSV file does not exist", () => {
+  const missingPath = path.join(os.tmpdir(), `missing-reportpilot-${Date.now()}.csv`);
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, missingPath, "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr.trim(), /.+/);
+});
