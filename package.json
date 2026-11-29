@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test",
-    "demo": "node -e 'const fs=require(\"node:fs\"),os=require(\"node:os\"),path=require(\"node:path\"),{execFileSync}=require(\"node:child_process\");const p=path.join(os.tmpdir(),\"reportpilot-prev.csv\");fs.writeFileSync(p,\"region,revenue\\nNorth,1500\\nSouth,1000\\n\");console.log(execFileSync(process.execPath,[\"src/index.js\",\"data/sales.csv\",\"--compare\",p,\"--target\",\"4000\",\"--sort-by\",\"averageRevenue\",\"--format\",\"markdown\",\"--stdout\"],{encoding:\"utf8\"}));'"
+    "demo": "node -e 'const fs=require(\"node:fs\"),os=require(\"node:os\"),path=require(\"node:path\"),{execFileSync}=require(\"node:child_process\");const p=path.join(os.tmpdir(),\"reportpilot-prev.csv\");fs.writeFileSync(p,\"region,revenue\\nNorth,1500\\nSouth,1000\\n\");try{console.log(execFileSync(process.execPath,[\"src/index.js\",\"data/sales.csv\",\"--compare\",p,\"--target\",\"4000\",\"--sort-by\",\"averageRevenue\",\"--format\",\"markdown\",\"--stdout\"],{encoding:\"utf8\"}));}finally{fs.rmSync(p,{force:true});}'"
   },
   "repository": {
     "type": "git",
