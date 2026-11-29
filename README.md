@@ -58,3 +58,9 @@ Run a sample period-over-period and target comparison report:
 ```bash
 npm run demo
 ```
+
+Run a concise executive brief demo:
+
+```bash
+npm run demo:brief
+```
