@@ -456,3 +456,17 @@ test("exits with status 1 when input CSV file does not exist", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr.trim(), /.+/);
 });
+
+test("handles header-only input CSV file cleanly", () => {
+  const csvPath = createTempCsv("region,revenue\n");
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--format", "json", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  const parsed = JSON.parse(result.stdout);
+  assert.equal(parsed.totalRevenue, 0);
+  assert.deepEqual(parsed.byRegion, []);
+});
