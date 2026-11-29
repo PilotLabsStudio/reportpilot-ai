@@ -8,6 +8,7 @@ const HELP_TEXT = `Usage: reportpilot [csv-path] [options]
 Options:
   --region <name>          Filter rows by region or alias
   --min-revenue <amount>   Filter regions with revenue >= amount (non-negative)
+  --target <amount>        Track progress toward a positive revenue target
   --top-regions <n>        Limit regional output to top N revenue regions
   --format <type>          Output format: markdown, json, or csv (default: markdown)
   --min-refund-rate <pct>  Flag regions with refund rate >= pct (default: 10)
@@ -62,6 +63,7 @@ function parseArgs(argv) {
     csvPath: null,
     region: null,
     minRevenue: null,
+    target: null,
     topRegions: null,
     outPath: null,
     stdout: false,
@@ -82,6 +84,19 @@ function parseArgs(argv) {
         throw new Error("Missing value for --region");
       }
       options.region = next;
+      i += 1;
+    } else if (arg === "--target") {
+      const next = args[i + 1];
+      if (!next || next.startsWith("--")) {
+        throw new Error("Missing value for --target");
+      }
+      const parsedTarget = Number(next);
+      if (!Number.isFinite(parsedTarget) || parsedTarget <= 0) {
+        throw new Error(
+          "Invalid --target value. Provide a positive number."
+        );
+      }
+      options.target = parsedTarget;
       i += 1;
     } else if (arg === "--min-revenue") {
       const next = args[i + 1];
@@ -168,6 +183,22 @@ function main() {
 
     const csvPath = options.csvPath || path.join("data", "sales.csv");
     const summary = summarizeSalesCsv(csvPath, { region: options.region });
+
+    if (options.target !== null && summary && typeof summary === "object") {
+      const currentRevenue = Number(summary.totalRevenue ?? 0);
+      const avgOrder = Number(summary.averageRevenue ?? 0);
+      const gap = Math.max(0, options.target - currentRevenue);
+      const achievementPct = options.target > 0 ? (currentRevenue / options.target) * 100 : 0;
+      const estimatedOrdersNeeded =
+        gap === 0 ? 0 : avgOrder > 0 ? Math.ceil(gap / avgOrder) : null;
+      summary.target = {
+        amount: options.target,
+        currentRevenue,
+        gap,
+        achievementPct,
+        estimatedOrdersNeeded,
+      };
+    }
 
     if (options.minRevenue !== null && Array.isArray(summary?.byRegion)) {
       summary.byRegion = summary.byRegion.filter(

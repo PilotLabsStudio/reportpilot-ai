@@ -84,7 +84,25 @@ function buildNarrative(summary, options = {}) {
     }
   }
 
+  if (summary?.target && typeof summary.target === "object") {
+    const t = summary.target;
+    const statusLine =
+      t.gap === 0
+        ? `Target reached: ${formatCurrency(t.currentRevenue)} meets or exceeds ${formatCurrency(t.amount)} (${formatPercent(t.achievementPct)}).${
+            t.achievementPct > 100
+              ? ` Surpassed by ${formatCurrency(t.currentRevenue - t.amount)}.`
+              : ""
+          }`
+        : `${formatPercent(t.achievementPct)} achieved (${formatCurrency(t.currentRevenue)} of ${formatCurrency(t.amount)}); ${formatCurrency(t.gap)} remaining${
+            typeof t.estimatedOrdersNeeded === "number"
+              ? ` (~${t.estimatedOrdersNeeded} additional order(s) at ${formatCurrency(averageRevenue)} avg)`
+              : ""
+          }.`;
+    lines.push("", "## Target", statusLine);
+  }
+
   const insights = buildInsights({
+    target: summary?.target,
     totalRevenue,
     grossRevenue,
     refundTotal,

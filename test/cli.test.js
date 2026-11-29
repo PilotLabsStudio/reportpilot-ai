@@ -205,3 +205,32 @@ test("includes Insights section in markdown output", () => {
   assert.match(result.stdout, /### Insights/);
   assert.match(result.stdout, /North/);
 });
+
+test("tracks gap and orders needed when --target is passed", () => {
+  const csvPath = createTempCsv(
+    "region,revenue\nNorth,1200\nSouth,800\n"
+  );
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--target", "3000", "--format", "json", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  const parsed = JSON.parse(result.stdout);
+  assert.equal(parsed.target.amount, 3000);
+  assert.equal(parsed.target.gap, 1000);
+  assert.equal(parsed.target.estimatedOrdersNeeded, 1);
+});
+
+test("exits with status 1 on invalid --target value", () => {
+  const csvPath = createTempCsv("region,revenue\nNorth,1200\n");
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--target", "0", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Invalid --target value/);
+});
