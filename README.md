@@ -50,3 +50,11 @@ node src/index.js data/sales.csv --min-refund-rate 25 --fail-on-refund-rate --st
 ### Insights
 
 Reports automatically surface regional concentration risk, repeat order momentum, single-order growth potential, and refund alerts.
+
+## Demo
+
+Run a sample period-over-period and target comparison report:
+
+```bash
+npm run demo
+```
