@@ -7,6 +7,7 @@ const HELP_TEXT = `Usage: reportpilot [csv-path] [options]
 
 Options:
   --region <name>          Filter rows by region or alias
+  --top-regions <n>        Limit regional output to top N revenue regions
   --format <type>          Output format: markdown, json, or csv (default: markdown)
   --min-refund-rate <pct>  Flag regions with refund rate >= pct (default: 10)
   --fail-on-refund-rate    Exit with code 1 if any region meets --min-refund-rate
@@ -59,6 +60,7 @@ function parseArgs(argv) {
   const options = {
     csvPath: null,
     region: null,
+    topRegions: null,
     outPath: null,
     stdout: false,
     format: "markdown",
@@ -78,6 +80,19 @@ function parseArgs(argv) {
         throw new Error("Missing value for --region");
       }
       options.region = next;
+      i += 1;
+    } else if (arg === "--top-regions") {
+      const next = args[i + 1];
+      if (!next || next.startsWith("--")) {
+        throw new Error("Missing value for --top-regions");
+      }
+      const parsedCount = Number(next);
+      if (!Number.isInteger(parsedCount) || parsedCount <= 0) {
+        throw new Error(
+          "Invalid --top-regions value. Provide a positive integer."
+        );
+      }
+      options.topRegions = parsedCount;
       i += 1;
     } else if (arg === "--out") {
       const next = args[i + 1];
@@ -138,6 +153,10 @@ function main() {
 
     const csvPath = options.csvPath || path.join("data", "sales.csv");
     const summary = summarizeSalesCsv(csvPath, { region: options.region });
+
+    if (options.topRegions !== null && Array.isArray(summary?.byRegion)) {
+      summary.byRegion = summary.byRegion.slice(0, options.topRegions);
+    }
 
     let output;
     if (options.format === "json") {

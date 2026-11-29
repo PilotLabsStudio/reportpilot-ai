@@ -102,3 +102,29 @@ test("exits with status 1 when --fail-on-refund-rate detects a threshold breach"
   assert.match(result.stderr, /Refund rate threshold \(>= 25%\) breached\./);
 });
 
+test("limits byRegion to top N revenue regions with --top-regions", () => {
+  const csvPath = createTempCsv(
+    'Region,Revenue\nNorth,"$500.00"\nSouth,"$1,200.00"\nEast,"$800.00"\n'
+  );
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--top-regions", "2", "--format", "json", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  const parsed = JSON.parse(result.stdout);
+  assert.equal(parsed.byRegion.length, 2);
+});
+
+test("exits with status 1 on invalid --top-regions value", () => {
+  const csvPath = createTempCsv('Region,Revenue\nNorth,"$500.00"\n');
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--top-regions", "0", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Invalid --top-regions value/);
+});
