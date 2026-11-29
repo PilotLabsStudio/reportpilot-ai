@@ -194,6 +194,8 @@ function parseArgs(argv) {
       }
       options.minRefundRate = parsedRate;
       i += 1;
+    } else if (arg.startsWith("--")) {
+      throw new Error(`Unknown option: ${arg}`);
     } else if (!arg.startsWith("--") && !options.csvPath) {
       options.csvPath = arg;
     }

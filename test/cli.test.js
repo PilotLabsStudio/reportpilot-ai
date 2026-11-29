@@ -395,3 +395,15 @@ test("compares filtered region against baseline with --compare and --region", ()
   assert.equal(parsed.totalRevenue, 1500);
   assert.equal(parsed.comparison.revenueDelta, 500);
 });
+
+test("exits with status 1 on unknown CLI flag", () => {
+  const csvPath = createTempCsv("region,revenue\nNorth,1200\n");
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--unknown-flag", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr.trim(), /.+/);
+});
