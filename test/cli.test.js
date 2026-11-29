@@ -128,3 +128,36 @@ test("exits with status 1 on invalid --top-regions value", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Invalid --top-regions value/);
 });
+
+test("limits markdown output to top N revenue regions with --top-regions", () => {
+  const csvPath = createTempCsv(
+    'Region,Revenue\nNorth,"$500.00"\nSouth,"$1,200.00"\nEast,"$800.00"\n'
+  );
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--top-regions", "1", "--format", "markdown", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /South/);
+  assert.doesNotMatch(result.stdout, /North/);
+  assert.doesNotMatch(result.stdout, /East/);
+});
+
+test("limits csv output to top N revenue regions with --top-regions", () => {
+  const csvPath = createTempCsv(
+    'Region,Revenue\nNorth,"$500.00"\nSouth,"$1,200.00"\nEast,"$800.00"\n'
+  );
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--top-regions", "2", "--format", "csv", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  const lines = result.stdout.trim().split("\n");
+  assert.equal(lines.length, 3);
+  assert.match(lines[1], /^South,/);
+  assert.match(lines[2], /^East,/);
+});
