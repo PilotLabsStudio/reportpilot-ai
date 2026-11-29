@@ -470,3 +470,19 @@ test("handles header-only input CSV file cleanly", () => {
   assert.equal(parsed.totalRevenue, 0);
   assert.deepEqual(parsed.byRegion, []);
 });
+
+test("consolidates multiple repeat-order regions instead of duplicating identical lines", () => {
+  const csvPath = createTempCsv(
+    "region,revenue\nNorth,1000\nNorth,1000\nSouth,800\nSouth,800\nEast,600\nEast,600\n"
+  );
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--format", "markdown", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /Repeat momentum in North:/);
+  assert.match(result.stdout, /Additional repeat regions: South \(2 orders, \$1600\.00 net\), East \(2 orders, \$1200\.00 net\)/);
+  assert.doesNotMatch(result.stdout, /Repeat momentum in South:/);
+});

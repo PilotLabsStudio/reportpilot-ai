@@ -112,3 +112,23 @@ test("supports alternative region and revenue column headers", () => {
   assert.equal(summary.byRegion[0].shareOfRevenue, 50);
   assert.equal(summary.byRegion[1].shareOfRevenue, 50);
 });
+test("deducts refunds column from gross revenue to calculate net revenue and refund rate", () => {
+  const csvPath = writeTempCsv(
+    "region,revenue,refunds\nNorth,1000,100\nSouth,1000,0\n"
+  );
+
+  const summary = summarizeSalesCsv(csvPath);
+
+  assert.equal(summary.grossRevenue, 2000);
+  assert.equal(summary.refundTotal, -100);
+  assert.equal(summary.totalRevenue, 1900);
+  assert.equal(summary.refundRate, 5);
+  assert.equal(summary.orderCount, 2);
+  assert.equal(summary.averageRevenue, 950);
+  assert.equal(summary.byRegion[0].region, "South");
+  assert.equal(summary.byRegion[0].revenue, 1000);
+  assert.equal(summary.byRegion[1].region, "North");
+  assert.equal(summary.byRegion[1].revenue, 900);
+  assert.equal(summary.byRegion[1].refundTotal, -100);
+  assert.equal(summary.byRegion[1].refundRate, 10);
+});
