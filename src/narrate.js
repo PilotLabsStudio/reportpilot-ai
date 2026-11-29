@@ -231,6 +231,27 @@ function buildInsights(summary) {
     );
   }
 
+  const repeatRegions = byRegion.filter((item) => Number(item.orderCount ?? 0) >= 2);
+  if (repeatRegions.length > 0) {
+    const lead = repeatRegions[0];
+    const leadName = lead.region || "Unknown";
+    const leadOrders = Number(lead.orderCount ?? 0);
+    const leadAvg = Number(lead.averageRevenue ?? 0);
+    const leadNet = Number(lead.revenue ?? 0);
+    insights.push(
+      `Repeat momentum in ${leadName}: ${leadOrders} orders averaging ${formatCurrency(leadAvg)} each (${formatCurrency(leadNet)} net). Action: protect retention with loyalty or bundle perks.`
+    );
+    if (repeatRegions.length > 1) {
+      const others = repeatRegions
+        .slice(1)
+        .map((r) => `${r.region || "Unknown"} (${Number(r.orderCount ?? 0)} orders, ${formatCurrency(Number(r.revenue ?? 0))} net)`)
+        .join(", ");
+      insights.push(
+        `Additional repeat regions: ${others}. Action: replicate top-region bundle or retention offers across repeat accounts.`
+      );
+    }
+  }
+
   for (const item of byRegion) {
     const regionName = item.region || "Unknown";
     const orders = Number(item.orderCount ?? 0);
@@ -243,12 +264,6 @@ function buildInsights(summary) {
       const oneRepeatUpside = avg > 0 ? avg : overallAvg;
       insights.push(
         `Growth opportunity in ${regionName}: single order at ${formatCurrency(avg)} matches or beats overall average (${formatCurrency(overallAvg)}); 1 repeat order adds ~${formatCurrency(oneRepeatUpside)} upside. Action: trigger a targeted follow-up or re-order offer.`
-      );
-    }
-
-    if (orders >= 2) {
-      insights.push(
-        `Repeat momentum in ${regionName}: ${orders} orders averaging ${formatCurrency(avg)} each (${formatCurrency(net)} net). Action: protect retention with loyalty or bundle perks.`
       );
     }
 
