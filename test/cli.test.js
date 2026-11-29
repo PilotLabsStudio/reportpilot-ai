@@ -407,3 +407,15 @@ test("exits with status 1 on unknown CLI flag", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr.trim(), /.+/);
 });
+
+test("exits with status 1 on invalid --min-refund-rate value", () => {
+  const csvPath = createTempCsv("region,revenue\nNorth,1200\n");
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--min-refund-rate", "-5", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr.trim(), /.+/);
+});
