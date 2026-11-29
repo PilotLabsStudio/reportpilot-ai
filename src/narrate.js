@@ -84,7 +84,77 @@ function buildNarrative(summary, options = {}) {
     }
   }
 
+  const insights = buildInsights({
+    totalRevenue,
+    grossRevenue,
+    refundTotal,
+    refundRate,
+    orderCount,
+    averageRevenue,
+    byRegion,
+  });
+  lines.push("", "### Insights");
+  for (const insight of insights) {
+    lines.push(`- ${insight}`);
+  }
+
   return lines.join("\n");
 }
 
 module.exports = { buildNarrative };
+
+function buildInsights(summary) {
+  const insights = [];
+  const byRegion = Array.isArray(summary?.byRegion) ? summary.byRegion : [];
+  const totalRevenue = Number(summary?.totalRevenue ?? 0);
+  const overallAvg = Number(summary?.averageRevenue ?? 0);
+  const overallRefundRate = Number(summary?.refundRate ?? 0);
+
+  if (byRegion.length === 0 || totalRevenue <= 0) {
+    return ["No regional revenue data available to generate insights."];
+  }
+
+  const topRegion = byRegion[0];
+  const topShare = Number(topRegion.shareOfRevenue ?? (Number(topRegion.revenue) / totalRevenue) * 100);
+  if (topShare >= 60) {
+    insights.push(
+      `Concentration risk: ${topRegion.region} accounts for ${topShare.toFixed(1)}% of total revenue (${Number(topRegion.revenue).toFixed(0)} of ${totalRevenue.toFixed(0)}).`
+    );
+  }
+
+  for (const item of byRegion) {
+    const orders = Number(item.orderCount ?? 0);
+    const avg = Number(item.averageRevenue ?? 0);
+    const refundRate = Number(item.refundRate ?? 0);
+    const gross = Number(item.grossRevenue ?? item.revenue ?? 0);
+    const net = Number(item.revenue ?? 0);
+
+    if (orders === 1 && overallAvg > 0 && avg >= overallAvg * 0.9) {
+      insights.push(
+        `Growth opportunity in ${item.region}: single order at ${avg.toFixed(0)} matches or beats overall average (${overallAvg.toFixed(0)}); adding repeat orders could lift revenue quickly.`
+      );
+    }
+
+    if (orders >= 2) {
+      insights.push(
+        `Repeat momentum in ${item.region}: ${orders} orders averaging ${avg.toFixed(0)} each.`
+      );
+    }
+
+    if (refundRate >= 10 || (gross > 0 && net < gross * 0.9)) {
+      insights.push(
+        `Revenue leak alert in ${item.region}: refund rate is ${refundRate.toFixed(1)}% (gross ${gross.toFixed(0)} vs net ${net.toFixed(0)}).`
+      );
+    }
+  }
+
+  if (overallRefundRate > 0 && overallRefundRate < 10) {
+    insights.push(
+      `Overall refund rate is ${overallRefundRate.toFixed(1)}%, within a low-friction range.`
+    );
+  }
+
+  return insights;
+}
+
+module.exports.buildInsights = buildInsights;
