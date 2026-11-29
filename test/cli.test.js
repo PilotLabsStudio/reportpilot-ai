@@ -368,3 +368,15 @@ test("handles --compare baseline CSV containing invalid rows", () => {
   const parsed = JSON.parse(result.stdout);
   assert.equal(parsed.comparison.revenueDelta, 1000);
 });
+
+test("exits with status 1 on invalid --format value", () => {
+  const csvPath = createTempCsv("region,revenue\nNorth,1200\n");
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--format", "xml", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr.trim(), /.+/);
+});
