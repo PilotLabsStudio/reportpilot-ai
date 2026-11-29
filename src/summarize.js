@@ -10,6 +10,7 @@ const REVENUE_ALIASES = [
   "net",
   "gross",
 ];
+const REFUND_ALIASES = ["refunds", "refund", "adjustments", "adjustment"];
 
 function parseCsvLine(line) {
   const values = [];
@@ -106,6 +107,7 @@ function summarizeSalesCsv(csvPath, options = {}) {
   const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
   const regionIdx = findColumnIndex(headers, REGION_ALIASES);
   const revenueIdx = findColumnIndex(headers, REVENUE_ALIASES);
+  const refundIdx = findColumnIndex(headers, REFUND_ALIASES);
 
   if (regionIdx === -1 || revenueIdx === -1) {
     throw new Error(
@@ -128,8 +130,10 @@ function summarizeSalesCsv(csvPath, options = {}) {
     const cols = parseCsvLine(lines[i]);
     const region = (cols[regionIdx] || "").trim();
     const revenue = parseRevenueValue(cols[revenueIdx]);
+        const rawRefund = refundIdx !== -1 ? (cols[refundIdx] || "").trim() : "";
+        const parsedRefund = rawRefund.length > 0 ? parseRevenueValue(rawRefund) : 0;
 
-    if (!region || Number.isNaN(revenue)) {
+    if (!region || Number.isNaN(revenue) || Number.isNaN(parsedRefund)) {
       console.error(`Skipping invalid row: ${lines[i]}`);
       continue;
     }
@@ -138,12 +142,12 @@ function summarizeSalesCsv(csvPath, options = {}) {
       continue;
     }
 
-    totalRevenue += revenue;
-    if (revenue > 0) {
-      grossRevenue += revenue;
-    } else if (revenue < 0) {
-      refundTotal += revenue;
-    }
+    const rowRefund = parsedRefund !== 0 ? -Math.abs(parsedRefund) : (revenue < 0 ? revenue : 0);
+        const rowGross = parsedRefund !== 0 ? (revenue > 0 ? revenue : 0) : (revenue > 0 ? revenue : 0);
+        const rowNet = parsedRefund !== 0 ? rowGross + rowRefund : revenue;
+        totalRevenue += rowNet;
+        grossRevenue += rowGross;
+        refundTotal += rowRefund;
     orderCount += 1;
 
     const current = regionMap.get(region) || {
@@ -156,12 +160,9 @@ function summarizeSalesCsv(csvPath, options = {}) {
       averageRevenue: 0,
       shareOfRevenue: 0,
     };
-    current.revenue += revenue;
-    if (revenue > 0) {
-      current.grossRevenue += revenue;
-    } else if (revenue < 0) {
-      current.refundTotal += revenue;
-    }
+    current.revenue += rowNet;
+        current.grossRevenue += rowGross;
+        current.refundTotal += rowRefund;
     current.orderCount += 1;
     current.averageRevenue = current.revenue / current.orderCount;
     regionMap.set(region, current);
