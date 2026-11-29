@@ -329,3 +329,15 @@ test("combines --sort-by and --top-regions by sorting before slicing", () => {
   assert.equal(parsed.byRegion.length, 1);
   assert.equal(parsed.byRegion[0].region, "BigOne");
 });
+
+test("exits with status 1 when --compare file does not exist", () => {
+  const csvPath = createTempCsv("region,revenue\nNorth,1200\n");
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--compare", "/tmp/does-not-exist-reportpilot.csv", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /ENOENT: no such file or directory/);
+});
