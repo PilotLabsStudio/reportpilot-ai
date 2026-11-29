@@ -269,3 +269,20 @@ test("formats negative deltas and singular/plural counts cleanly", () => {
   assert.match(result.stdout, /avg order -\$266\.67/);
   assert.match(result.stdout, /~2 additional orders at \$983\.33 avg/);
 });
+
+test("outputs concise executive brief when --brief is passed", () => {
+  const prevPath = createTempCsv(
+    "region,revenue\nNorth,1500\nSouth,1000\n"
+  );
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, "data/sales.csv", "--compare", prevPath, "--target", "4000", "--brief", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /# Executive Brief/);
+  assert.match(result.stdout, /- \*\*Vs\. Baseline:\*\* \+\$450\.00/);
+  assert.match(result.stdout, /- \*\*Target:\*\* 73\.8% of \$4000\.00/);
+  assert.doesNotMatch(result.stdout, /## By Region/);
+});

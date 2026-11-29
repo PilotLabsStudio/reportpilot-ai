@@ -12,6 +12,7 @@ Options:
   --compare <file.csv>     Compare current results against a baseline CSV file
   --top-regions <n>        Limit regional output to top N revenue regions
   --format <type>          Output format: markdown, json, or csv (default: markdown)
+  --brief                  Output a concise executive brief in markdown mode
   --min-refund-rate <pct>  Flag regions with refund rate >= pct (default: 10)
   --fail-on-refund-rate    Exit with code 1 if any region meets --min-refund-rate
   --out <file-path>        Write report to a file
@@ -69,6 +70,7 @@ function parseArgs(argv) {
     topRegions: null,
     outPath: null,
     stdout: false,
+    brief: false,
     format: "markdown",
     minRefundRate: 10,
     failOnRefundRate: false,
@@ -140,6 +142,8 @@ function parseArgs(argv) {
       }
       options.outPath = next;
       i += 1;
+    } else if (arg === "--brief") {
+      options.brief = true;
     } else if (arg === "--stdout") {
       options.stdout = true;
     } else if (arg === "--fail-on-refund-rate") {
@@ -290,7 +294,7 @@ function main() {
     } else if (options.format === "csv") {
       output = formatSummaryCsv(summary);
     } else {
-      output = buildNarrative(summary, { minRefundRate: options.minRefundRate });
+      output = buildNarrative(summary, { minRefundRate: options.minRefundRate, brief: options.brief });
     }
 
     if (options.outPath) {

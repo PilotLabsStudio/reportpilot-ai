@@ -33,6 +33,7 @@ function pluralize(count, singular, plural) {
 }
 
 function buildNarrative(summary, options = {}) {
+  const isBrief = Boolean(options && options.brief);
   const totalRevenue = Number(summary?.totalRevenue) || 0;
   const grossRevenue = Number(summary?.grossRevenue) || 0;
   const refundTotal = Number(summary?.refundTotal) || 0;
@@ -160,6 +161,44 @@ function buildNarrative(summary, options = {}) {
   lines.push("", "### Insights");
   for (const insight of insights) {
     lines.push(`- ${insight}`);
+  }
+
+  if (isBrief) {
+    const briefLines = [
+      "# Executive Brief",
+      `- **Revenue:** ${formatCurrency(totalRevenue)} net (${formatCurrency(grossRevenue)} gross, ${formatPercent(refundRate)} refund rate) across ${orderCount} ${pluralize(orderCount, "order", "orders")} (avg ${formatCurrency(averageRevenue)}).`,
+    ];
+
+    if (summary?.comparison && typeof summary.comparison === "object") {
+      const c = summary.comparison;
+      const pctText =
+        typeof c.revenuePctChange === "number"
+          ? ` (${formatSignedNumber(c.revenuePctChange, 1)}%)`
+          : "";
+      const moverText = c.biggestMover
+        ? `; top mover: ${c.biggestMover.region} (${formatSignedCurrency(c.biggestMover.revenueDelta)})`
+        : "";
+      briefLines.push(
+        `- **Vs. Baseline:** ${formatSignedCurrency(c.revenueDelta)}${pctText}, ${formatSignedNumber(c.orderDelta)} ${pluralize(Math.abs(c.orderDelta), "order", "orders")}${moverText}.`
+      );
+    }
+
+    if (summary?.target && typeof summary.target === "object") {
+      const t = summary.target;
+      const ordersText =
+        typeof t.estimatedOrdersNeeded === "number" && t.gap > 0
+          ? `; ~${t.estimatedOrdersNeeded} more ${pluralize(t.estimatedOrdersNeeded, "order", "orders")} needed`
+          : "";
+      briefLines.push(
+        `- **Target:** ${formatPercent(t.achievementPct)} of ${formatCurrency(t.amount)} (${formatCurrency(t.gap)} remaining${ordersText}).`
+      );
+    }
+
+    if (insights.length > 0) {
+      briefLines.push(`- **Priority Focus:** ${insights[0]}`);
+    }
+
+    return briefLines.join("\n");
   }
 
   return lines.join("\n");
