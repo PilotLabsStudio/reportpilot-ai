@@ -8,6 +8,30 @@ function formatPercent(value) {
   return `${num.toFixed(1)}%`;
 }
 
+function formatSignedCurrency(value) {
+  const num = Number(value) || 0;
+  if (num < 0) {
+    return `-${formatCurrency(Math.abs(num))}`;
+  }
+  if (num > 0) {
+    return `+${formatCurrency(num)}`;
+  }
+  return formatCurrency(0);
+}
+
+function formatSignedNumber(value, decimals = 0) {
+  const num = Number(value) || 0;
+  const formatted = decimals > 0 ? num.toFixed(decimals) : String(Math.round(num));
+  if (num > 0) {
+    return `+${formatted}`;
+  }
+  return formatted;
+}
+
+function pluralize(count, singular, plural) {
+  return Number(count) === 1 ? singular : plural;
+}
+
 function buildNarrative(summary, options = {}) {
   const totalRevenue = Number(summary?.totalRevenue) || 0;
   const grossRevenue = Number(summary?.grossRevenue) || 0;
@@ -79,20 +103,19 @@ function buildNarrative(summary, options = {}) {
       const avg = formatCurrency(item.averageRevenue);
       const share = formatPercent(item.shareOfRevenue);
       lines.push(
-        `- **${regionName}:** ${revenue} net (${gross} gross, ${refunds} refunds / ${regRefundRate} rate, ${share}, ${count} orders, avg ${avg})`
+        `- **${regionName}:** ${revenue} net (${gross} gross, ${refunds} refunds / ${regRefundRate} rate, ${share}, ${count} ${pluralize(count, "order", "orders")}, avg ${avg})`
       );
     }
   }
 
   if (summary?.comparison && typeof summary.comparison === "object") {
     const c = summary.comparison;
-    const sign = (n) => (n > 0 ? "+" : "");
     const pctText =
       typeof c.revenuePctChange === "number"
-        ? ` (${sign(c.revenuePctChange)}${c.revenuePctChange.toFixed(1)}%)`
+        ? ` (${formatSignedNumber(c.revenuePctChange, 1)}%)`
         : "";
     const moverText = c.biggestMover
-      ? ` Biggest mover: ${c.biggestMover.region} (${sign(c.biggestMover.revenueDelta)}${formatCurrency(c.biggestMover.revenueDelta)}).${
+      ? ` Biggest mover: ${c.biggestMover.region} (${formatSignedCurrency(c.biggestMover.revenueDelta)}).${
           c.biggestMover.status === "new"
             ? " New region."
             : c.biggestMover.status === "dropped"
@@ -103,7 +126,7 @@ function buildNarrative(summary, options = {}) {
     lines.push(
       "",
       "## Period Comparison",
-      `Net revenue change: ${sign(c.revenueDelta)}${formatCurrency(c.revenueDelta)}${pctText}; orders ${sign(c.orderDelta)}${c.orderDelta}; avg order ${sign(c.averageRevenueDelta)}${formatCurrency(c.averageRevenueDelta)}; refund rate ${sign(c.refundRateDelta)}${Number(c.refundRateDelta || 0).toFixed(1)} pts.${moverText}`
+      `Net revenue change: ${formatSignedCurrency(c.revenueDelta)}${pctText}; orders ${formatSignedNumber(c.orderDelta)}; avg order ${formatSignedCurrency(c.averageRevenueDelta)}; refund rate ${formatSignedNumber(c.refundRateDelta, 1)} pts.${moverText}`
     );
   }
 
@@ -118,7 +141,7 @@ function buildNarrative(summary, options = {}) {
           }`
         : `${formatPercent(t.achievementPct)} achieved (${formatCurrency(t.currentRevenue)} of ${formatCurrency(t.amount)}); ${formatCurrency(t.gap)} remaining${
             typeof t.estimatedOrdersNeeded === "number"
-              ? ` (~${t.estimatedOrdersNeeded} additional order(s) at ${formatCurrency(averageRevenue)} avg)`
+              ? ` (~${t.estimatedOrdersNeeded} additional ${pluralize(t.estimatedOrdersNeeded, "order", "orders")} at ${formatCurrency(averageRevenue)} avg)`
               : ""
           }.`;
     lines.push("", "## Target", statusLine);
