@@ -38,6 +38,7 @@ npm test
 * `--compare <file.csv>` - Compare current metrics and regional movers against a prior CSV.
 * `--target <amount>` - Show revenue goal progress, remaining gap, and estimated extra orders needed.
 * `--min-revenue <amount>` - Filter regional reporting to regions with revenue >= amount (non-negative number).
+* `--sort-by <metric>` - Sort regional breakdown by `revenue`, `orderCount`, `averageRevenue`, or `refundRate`.
 * `--top-regions <n>` - Limit regional reporting to the top `N` revenue-generating regions (positive integer).
 
 ### Threshold Alert Example

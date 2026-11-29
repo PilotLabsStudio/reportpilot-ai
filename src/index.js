@@ -11,6 +11,7 @@ Options:
   --target <amount>        Track progress toward a positive revenue target
   --compare <file.csv>     Compare current results against a baseline CSV file
   --top-regions <n>        Limit regional output to top N revenue regions
+  --sort-by <metric>       Sort regions by revenue, orderCount, averageRevenue, or refundRate
   --format <type>          Output format: markdown, json, or csv (default: markdown)
   --brief                  Output a concise executive brief in markdown mode
   --min-refund-rate <pct>  Flag regions with refund rate >= pct (default: 10)
@@ -68,6 +69,7 @@ function parseArgs(argv) {
     target: null,
     compare: null,
     topRegions: null,
+    sortBy: "revenue",
     outPath: null,
     stdout: false,
     brief: false,
@@ -121,6 +123,20 @@ function parseArgs(argv) {
         );
       }
       options.minRevenue = parsedAmount;
+      i += 1;
+    } else if (arg === "--sort-by") {
+      const next = args[i + 1];
+      if (!next || next.startsWith("--")) {
+        throw new Error("Missing value for --sort-by");
+      }
+      const allowed = ["revenue", "orderCount", "averageRevenue", "refundRate"];
+      const matched = allowed.find((m) => m.toLowerCase() === next.toLowerCase());
+      if (!matched) {
+        throw new Error(
+          "Invalid --sort-by value. Use revenue, orderCount, averageRevenue, or refundRate."
+        );
+      }
+      options.sortBy = matched;
       i += 1;
     } else if (arg === "--top-regions") {
       const next = args[i + 1];
@@ -276,6 +292,12 @@ function main() {
         achievementPct,
         estimatedOrdersNeeded,
       };
+    }
+
+    if (Array.isArray(summary?.byRegion) && options.sortBy !== "revenue") {
+      summary.byRegion = [...summary.byRegion].sort(
+        (a, b) => (Number(b[options.sortBy]) || 0) - (Number(a[options.sortBy]) || 0)
+      );
     }
 
     if (options.minRevenue !== null && Array.isArray(summary?.byRegion)) {

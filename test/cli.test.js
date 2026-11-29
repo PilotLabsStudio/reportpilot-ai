@@ -286,3 +286,30 @@ test("outputs concise executive brief when --brief is passed", () => {
   assert.match(result.stdout, /- \*\*Target:\*\* 73\.8% of \$4000\.00/);
   assert.doesNotMatch(result.stdout, /## By Region/);
 });
+
+test("sorts byRegion by chosen metric with --sort-by", () => {
+  const csvPath = createTempCsv(
+    "region,revenue,refund\nBigOne,2000,600\nSmallSteady,1200,0\n"
+  );
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--sort-by", "refundRate", "--format", "json", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  const parsed = JSON.parse(result.stdout);
+  assert.equal(parsed.byRegion[0].region, "BigOne");
+});
+
+test("exits with status 1 on invalid --sort-by value", () => {
+  const csvPath = createTempCsv("region,revenue\nNorth,1200\n");
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--sort-by", "unknownMetric", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Invalid --sort-by value/);
+});
