@@ -78,6 +78,17 @@ function parseRevenueValue(rawValue) {
   return isParenNegative ? -Math.abs(parsed) : parsed;
 }
 
+function resolveColumnIndex(headers, aliases, mappedHeader) {
+  if (typeof mappedHeader === "string" && mappedHeader.trim().length > 0) {
+    const normalized = mappedHeader.trim().toLowerCase();
+    const mappedIdx = headers.indexOf(normalized);
+    if (mappedIdx !== -1) {
+      return mappedIdx;
+    }
+  }
+  return findColumnIndex(headers, aliases);
+}
+
 function calcRefundRate(refundTotal, grossRevenue) {
   if (grossRevenue <= 0 || refundTotal >= 0) {
     return 0;
@@ -104,10 +115,14 @@ function summarizeSalesCsv(csvPath, options = {}) {
     };
   }
 
+  const columnMap =
+    options && typeof options.columnMap === "object" && options.columnMap !== null
+      ? options.columnMap
+      : {};
   const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
-  const regionIdx = findColumnIndex(headers, REGION_ALIASES);
-  const revenueIdx = findColumnIndex(headers, REVENUE_ALIASES);
-  const refundIdx = findColumnIndex(headers, REFUND_ALIASES);
+  const regionIdx = resolveColumnIndex(headers, REGION_ALIASES, columnMap.region);
+  const revenueIdx = resolveColumnIndex(headers, REVENUE_ALIASES, columnMap.revenue);
+  const refundIdx = resolveColumnIndex(headers, REFUND_ALIASES, columnMap.refunds);
 
   if (regionIdx === -1 || revenueIdx === -1) {
     throw new Error(
