@@ -313,3 +313,19 @@ test("exits with status 1 on invalid --sort-by value", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Invalid --sort-by value/);
 });
+
+test("combines --sort-by and --top-regions by sorting before slicing", () => {
+  const csvPath = createTempCsv(
+    "region,revenue,refund\nBigOne,3000,1500\nMidRefund,1000,500\nSmallClean,2000,0\n"
+  );
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--sort-by", "refundRate", "--top-regions", "1", "--format", "json", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  const parsed = JSON.parse(result.stdout);
+  assert.equal(parsed.byRegion.length, 1);
+  assert.equal(parsed.byRegion[0].region, "BigOne");
+});
