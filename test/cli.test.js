@@ -380,3 +380,18 @@ test("exits with status 1 on invalid --format value", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr.trim(), /.+/);
 });
+
+test("compares filtered region against baseline with --compare and --region", () => {
+  const csvPath = createTempCsv("region,revenue\nNorth,1500\nSouth,900\n");
+  const baselinePath = createTempCsv("region,revenue\nNorth,1000\nSouth,1200\n");
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, csvPath, "--region", "North", "--compare", baselinePath, "--format", "json", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  const parsed = JSON.parse(result.stdout);
+  assert.equal(parsed.totalRevenue, 1500);
+  assert.equal(parsed.comparison.revenueDelta, 500);
+});
