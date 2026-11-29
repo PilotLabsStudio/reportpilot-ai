@@ -9,6 +9,7 @@ Options:
   --region <name>          Filter rows by region or alias
   --min-revenue <amount>   Filter regions with revenue >= amount (non-negative)
   --target <amount>        Track progress toward a positive revenue target
+  --compare <file.csv>     Compare current results against a baseline CSV file
   --top-regions <n>        Limit regional output to top N revenue regions
   --format <type>          Output format: markdown, json, or csv (default: markdown)
   --min-refund-rate <pct>  Flag regions with refund rate >= pct (default: 10)
@@ -64,6 +65,7 @@ function parseArgs(argv) {
     region: null,
     minRevenue: null,
     target: null,
+    compare: null,
     topRegions: null,
     outPath: null,
     stdout: false,
@@ -84,6 +86,13 @@ function parseArgs(argv) {
         throw new Error("Missing value for --region");
       }
       options.region = next;
+      i += 1;
+    } else if (arg === "--compare") {
+      const next = args[i + 1];
+      if (!next || next.startsWith("--")) {
+        throw new Error("Missing value for --compare");
+      }
+      options.compare = next;
       i += 1;
     } else if (arg === "--target") {
       const next = args[i + 1];
@@ -183,6 +192,71 @@ function main() {
 
     const csvPath = options.csvPath || path.join("data", "sales.csv");
     const summary = summarizeSalesCsv(csvPath, { region: options.region });
+
+    if (options.compare && summary && typeof summary === "object") {
+      const baselineSummary = summarizeSalesCsv(options.compare, {
+        region: options.region,
+      });
+
+      const currRev = Number(summary.totalRevenue ?? 0);
+      const prevRev = Number(baselineSummary.totalRevenue ?? 0);
+      const revDelta = currRev - prevRev;
+      const revPct = prevRev !== 0 ? (revDelta / Math.abs(prevRev)) * 100 : null;
+
+      const currOrders = Number(summary.orderCount ?? 0);
+      const prevOrders = Number(baselineSummary.orderCount ?? 0);
+      const orderDelta = currOrders - prevOrders;
+
+      const currAvg = Number(summary.averageRevenue ?? 0);
+      const prevAvg = Number(baselineSummary.averageRevenue ?? 0);
+      const avgDelta = currAvg - prevAvg;
+
+      const currRefund = Number(summary.refundRate ?? 0);
+      const prevRefund = Number(baselineSummary.refundRate ?? 0);
+      const refundDelta = currRefund - prevRefund;
+
+      const prevByRegion = new Map(
+        (Array.isArray(baselineSummary.byRegion) ? baselineSummary.byRegion : []).map(
+          (r) => [String(r.region || "Unknown"), r]
+        )
+      );
+      const currByRegion = new Map(
+        (Array.isArray(summary.byRegion) ? summary.byRegion : []).map(
+          (r) => [String(r.region || "Unknown"), r]
+        )
+      );
+
+      const allRegions = new Set([...prevByRegion.keys(), ...currByRegion.keys()]);
+      const regionalDeltas = [];
+      for (const region of allRegions) {
+        const prevItem = prevByRegion.get(region);
+        const currItem = currByRegion.get(region);
+        const pRev = Number(prevItem?.revenue ?? 0);
+        const cRev = Number(currItem?.revenue ?? 0);
+        const delta = cRev - pRev;
+        regionalDeltas.push({
+          region,
+          previousRevenue: pRev,
+          currentRevenue: cRev,
+          revenueDelta: delta,
+          status: !prevItem ? "new" : !currItem ? "dropped" : "existing",
+        });
+      }
+      regionalDeltas.sort(
+        (a, b) => Math.abs(b.revenueDelta) - Math.abs(a.revenueDelta)
+      );
+
+      summary.comparison = {
+        baselineFile: options.compare,
+        revenueDelta: revDelta,
+        revenuePctChange: revPct,
+        orderDelta,
+        averageRevenueDelta: avgDelta,
+        refundRateDelta: refundDelta,
+        biggestMover: regionalDeltas[0] || null,
+        regions: regionalDeltas,
+      };
+    }
 
     if (options.target !== null && summary && typeof summary === "object") {
       const currentRevenue = Number(summary.totalRevenue ?? 0);

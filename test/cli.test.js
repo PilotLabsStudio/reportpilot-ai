@@ -234,3 +234,22 @@ test("exits with status 1 on invalid --target value", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Invalid --target value/);
 });
+
+test("compares current CSV against baseline with --compare", () => {
+  const prevPath = createTempCsv(
+    "region,revenue\nNorth,1000\nSouth,1000\n"
+  );
+  const currPath = createTempCsv(
+    "region,revenue\nNorth,1600\nSouth,900\n"
+  );
+  const result = spawnSync(
+    process.execPath,
+    [CLI_PATH, currPath, "--compare", prevPath, "--format", "json", "--stdout"],
+    { encoding: "utf8" }
+  );
+
+  assert.equal(result.status, 0);
+  const parsed = JSON.parse(result.stdout);
+  assert.equal(parsed.comparison.revenueDelta, 500);
+  assert.equal(parsed.comparison.biggestMover.region, "North");
+});

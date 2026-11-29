@@ -84,6 +84,29 @@ function buildNarrative(summary, options = {}) {
     }
   }
 
+  if (summary?.comparison && typeof summary.comparison === "object") {
+    const c = summary.comparison;
+    const sign = (n) => (n > 0 ? "+" : "");
+    const pctText =
+      typeof c.revenuePctChange === "number"
+        ? ` (${sign(c.revenuePctChange)}${c.revenuePctChange.toFixed(1)}%)`
+        : "";
+    const moverText = c.biggestMover
+      ? ` Biggest mover: ${c.biggestMover.region} (${sign(c.biggestMover.revenueDelta)}${formatCurrency(c.biggestMover.revenueDelta)}).${
+          c.biggestMover.status === "new"
+            ? " New region."
+            : c.biggestMover.status === "dropped"
+            ? " Dropped from current set."
+            : ""
+        }`
+      : "";
+    lines.push(
+      "",
+      "## Period Comparison",
+      `Net revenue change: ${sign(c.revenueDelta)}${formatCurrency(c.revenueDelta)}${pctText}; orders ${sign(c.orderDelta)}${c.orderDelta}; avg order ${sign(c.averageRevenueDelta)}${formatCurrency(c.averageRevenueDelta)}; refund rate ${sign(c.refundRateDelta)}${Number(c.refundRateDelta || 0).toFixed(1)} pts.${moverText}`
+    );
+  }
+
   if (summary?.target && typeof summary.target === "object") {
     const t = summary.target;
     const statusLine =
