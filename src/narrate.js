@@ -111,18 +111,25 @@ function buildInsights(summary) {
   const overallRefundRate = Number(summary?.refundRate ?? 0);
 
   if (byRegion.length === 0 || totalRevenue <= 0) {
-    return ["No regional revenue data available to generate insights."];
+    return ["No regional revenue data available to generate insights. Action: import a CSV with valid positive revenue rows."];
   }
 
   const topRegion = byRegion[0];
-  const topShare = Number(topRegion.shareOfRevenue ?? (Number(topRegion.revenue) / totalRevenue) * 100);
+  const topName = topRegion.region || "Unknown";
+  const topRevenue = Number(topRegion.revenue ?? 0);
+  const topShare = Number(
+    topRegion.shareOfRevenue ?? (topRevenue / totalRevenue) * 100
+  );
+
   if (topShare >= 60) {
+    const atRiskIfSlowdown = topRevenue * 0.2;
     insights.push(
-      `Concentration risk: ${topRegion.region} accounts for ${topShare.toFixed(1)}% of total revenue (${Number(topRegion.revenue).toFixed(0)} of ${totalRevenue.toFixed(0)}).`
+      `Concentration risk: ${topName} accounts for ${topShare.toFixed(1)}% of total revenue (${formatCurrency(topRevenue)} of ${formatCurrency(totalRevenue)}; a 20% dip there equals ~${formatCurrency(atRiskIfSlowdown)}). Action: expand pipeline or promotions in secondary regions.`
     );
   }
 
   for (const item of byRegion) {
+    const regionName = item.region || "Unknown";
     const orders = Number(item.orderCount ?? 0);
     const avg = Number(item.averageRevenue ?? 0);
     const refundRate = Number(item.refundRate ?? 0);
@@ -130,27 +137,35 @@ function buildInsights(summary) {
     const net = Number(item.revenue ?? 0);
 
     if (orders === 1 && overallAvg > 0 && avg >= overallAvg * 0.9) {
+      const oneRepeatUpside = avg > 0 ? avg : overallAvg;
       insights.push(
-        `Growth opportunity in ${item.region}: single order at ${avg.toFixed(0)} matches or beats overall average (${overallAvg.toFixed(0)}); adding repeat orders could lift revenue quickly.`
+        `Growth opportunity in ${regionName}: single order at ${formatCurrency(avg)} matches or beats overall average (${formatCurrency(overallAvg)}); 1 repeat order adds ~${formatCurrency(oneRepeatUpside)} upside. Action: trigger a targeted follow-up or re-order offer.`
       );
     }
 
     if (orders >= 2) {
       insights.push(
-        `Repeat momentum in ${item.region}: ${orders} orders averaging ${avg.toFixed(0)} each.`
+        `Repeat momentum in ${regionName}: ${orders} orders averaging ${formatCurrency(avg)} each (${formatCurrency(net)} net). Action: protect retention with loyalty or bundle perks.`
       );
     }
 
     if (refundRate >= 10 || (gross > 0 && net < gross * 0.9)) {
+      const leakDollars = Math.max(0, gross - net);
       insights.push(
-        `Revenue leak alert in ${item.region}: refund rate is ${refundRate.toFixed(1)}% (gross ${gross.toFixed(0)} vs net ${net.toFixed(0)}).`
+        `Revenue leak alert in ${regionName}: refund rate is ${refundRate.toFixed(1)}% (${formatCurrency(leakDollars)} gap between ${formatCurrency(gross)} gross and ${formatCurrency(net)} net). Action: audit return reasons, product expectations, and fulfillment quality.`
       );
     }
   }
 
   if (overallRefundRate > 0 && overallRefundRate < 10) {
     insights.push(
-      `Overall refund rate is ${overallRefundRate.toFixed(1)}%, within a low-friction range.`
+      `Overall refund rate is ${overallRefundRate.toFixed(1)}%, within a low-friction range. Action: keep current fulfillment and onboarding checks in place.`
+    );
+  }
+
+  if (insights.length === 0) {
+    insights.push(
+      `Baseline performance across ${byRegion.length} region(s) at ${formatCurrency(overallAvg)} average order value. Action: test repeat-order outreach or upsells to lift order count.`
     );
   }
 
