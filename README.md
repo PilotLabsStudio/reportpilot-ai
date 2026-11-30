@@ -82,3 +82,16 @@ Order_Date,Channel_Name,Item_Title,Units_Sold,Gross_Amt
 
 **Output (`examples/clean-report.md`):**
 Net revenue is $1103.86 across 5 orders (avg $220.77); top region is Amazon at $503.96 (45.7%), followed by Shopify ($419.92) and POS_Store ($179.98).
+
+## Custom CSV Mapping & Report Setup ($75–$100)
+
+If you export weekly sales CSVs from Shopify, Amazon, Square, or a POS system and want this running automatically on your exact columns without touching JSON or CLI flags:
+
+- **What you get:** A custom `map.json` profile tailored to your export headers, a 1-command run script, and a test run verified against your sample data.
+- **Turnaround:** 24–48 hours.
+- **Price:** $75 one-time (single CSV source) or $100 one-time (multi-channel / custom target setup).
+
+### How to Request a Setup
+1. Open a [GitHub Issue](https://github.com/PilotLabsStudio/reportpilot-ai/issues/new) titled **Custom Setup Request**.
+2. Paste the **header row** (column names only—no real customer data) from your CSV export and note what report format you want.
+3. I will reply with a working sample output first; you only pay if you want the permanent config delivered.
