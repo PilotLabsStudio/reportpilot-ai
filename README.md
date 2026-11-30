@@ -78,11 +78,6 @@ npm run demo:brief
 ## Before → After Demo
 
 **Input (`examples/messy-sales.csv`):**
-cat << 'EOF' >> README.md
-
-## Before → After Demo
-
-**Input (`examples/messy-sales.csv`):**
 Order_Date,Channel_Name,Item_Title,Units_Sold,Gross_Amt
 
 **Output (`examples/clean-report.md`):**
