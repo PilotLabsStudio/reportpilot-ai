@@ -1,0 +1,7 @@
+{
+  "date": "Order_Date",
+  "region": "Channel_Name",
+  "product": "Item_Title",
+  "qty": "Units_Sold",
+  "revenue": "Gross_Amt"
+}

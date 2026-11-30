@@ -74,3 +74,16 @@ Run a concise executive brief demo:
 ```bash
 npm run demo:brief
 ```
+
+## Before → After Demo
+
+**Input (`examples/messy-sales.csv`):**
+cat << 'EOF' >> README.md
+
+## Before → After Demo
+
+**Input (`examples/messy-sales.csv`):**
+Order_Date,Channel_Name,Item_Title,Units_Sold,Gross_Amt
+
+**Output (`examples/clean-report.md`):**
+Net revenue is $1103.86 across 5 orders (avg $220.77); top region is Amazon at $503.96 (45.7%), followed by Shopify ($419.92) and POS_Store ($179.98).
